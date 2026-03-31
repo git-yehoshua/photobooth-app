@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Photobooth App",
+    "slug": "photobooth-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0B14"
+    },
+    "ios": {
+      "bundleIdentifier": "com.yourbooth.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Photobooth uses the camera to capture guest photos.",
+        "NSBluetoothAlwaysUsageDescription": "Photobooth uses Bluetooth to connect to thermal printers."
+      },
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0A0B14"
+      },
+      "package": "com.yourbooth.app",
+      "permissions": [
+        "CAMERA",
+        "BLUETOOTH_SCAN",
+        "BLUETOOTH_CONNECT",
+        "INTERNET"
+      ],
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-localization"
+    ]
+  }
+}

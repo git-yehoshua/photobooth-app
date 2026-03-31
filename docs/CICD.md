@@ -1,0 +1,35 @@
+# CI/CD Setup
+
+## CI workflow
+
+File: `.github/workflows/ci.yml`
+
+Runs on PR and push to `main`:
+
+1. `npm ci`
+2. `npm run lint`
+3. `npm run typecheck`
+4. `npm run test:ci`
+5. `npm run prebuild:android`
+
+## CD workflow (Android)
+
+File: `.github/workflows/cd-android.yml`
+
+Manual trigger (`workflow_dispatch`) with profile input:
+
+- `development`
+- `preview`
+- `production`
+
+It runs CI checks, then triggers EAS Android build:
+
+```bash
+npx eas-cli build --platform android --profile <profile> --non-interactive --no-wait
+```
+
+## Required GitHub secret
+
+- `EXPO_TOKEN` (from Expo account access token)
+
+Without this secret, CD job is skipped safely.

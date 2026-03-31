@@ -1,0 +1,86 @@
+export const resources = {
+  en: {
+    translation: {
+      common: {
+        next: 'Next',
+        back: 'Back',
+        done: 'Done',
+      },
+      welcome: {
+        title: 'Step into the light.',
+        subtitle: 'Your moment, beautifully captured.',
+        begin: 'Tap to Begin',
+        admin: 'Admin',
+      },
+      setup: {
+        step: 'Setup {{current}} of 3',
+      },
+      layout: {
+        title: 'Choose a layout',
+      },
+      quantity: {
+        title: 'How many copies?',
+        price: 'PHP {{price}} per copy',
+        total: 'Total: PHP {{total}}',
+      },
+      payment: {
+        title: 'Payment',
+        confirm: 'Confirm payment (operator)',
+      },
+      camera: { title: 'Camera' },
+      photoSelect: { title: 'Pick your favorites' },
+      finalize: { title: 'Final touch' },
+      review: { title: 'Looking good?' },
+      printing: { title: 'Printing your strip...' },
+      share: { title: "It's yours!" },
+      printerSetup: { title: 'Connect printer' },
+      adminSettings: { title: 'Settings', exit: 'Exit to Welcome' },
+    },
+  },
+  ko: {
+    translation: {
+      common: { next: '다음', back: '뒤로', done: '완료' },
+      welcome: {
+        title: '빛 속으로 들어오세요.',
+        subtitle: '당신의 순간을 아름답게 담아드려요.',
+        begin: '시작하기',
+        admin: '관리자',
+      },
+      setup: { step: '설정 {{current}} / 3' },
+      layout: { title: '레이아웃 선택' },
+      quantity: { title: '인쇄 수량', price: '장당 PHP {{price}}', total: '합계: PHP {{total}}' },
+      payment: { title: '결제', confirm: '결제 확인 (운영자)' },
+      camera: { title: '카메라' },
+      photoSelect: { title: '사진 선택' },
+      finalize: { title: '마무리' },
+      review: { title: '확인하기' },
+      printing: { title: '인쇄 중...' },
+      share: { title: '완료되었습니다!' },
+      printerSetup: { title: '프린터 연결' },
+      adminSettings: { title: '설정', exit: '웰컴 화면으로' },
+    },
+  },
+  fil: {
+    translation: {
+      common: { next: 'Susunod', back: 'Balik', done: 'Tapos' },
+      welcome: {
+        title: 'Pumasok sa liwanag.',
+        subtitle: 'Ang sandali mo, kuhang maganda.',
+        begin: 'Tap para magsimula',
+        admin: 'Admin',
+      },
+      setup: { step: 'Setup {{current}} ng 3' },
+      layout: { title: 'Pumili ng layout' },
+      quantity: { title: 'Ilang kopya?', price: 'PHP {{price}} bawat kopya', total: 'Total: PHP {{total}}' },
+      payment: { title: 'Bayad', confirm: 'Kumpirmahin ang bayad (operator)' },
+      camera: { title: 'Camera' },
+      photoSelect: { title: 'Piliin ang paborito' },
+      finalize: { title: 'Final touch' },
+      review: { title: 'Mukhang okay?' },
+      printing: { title: 'Nagpi-print...' },
+      share: { title: 'Sa iyo na ito!' },
+      printerSetup: { title: 'Ikonekta ang printer' },
+      adminSettings: { title: 'Settings', exit: 'Bumalik sa Welcome' },
+    },
+  },
+} as const;
