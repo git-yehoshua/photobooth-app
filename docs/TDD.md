@@ -10,6 +10,13 @@
 
 - `src/modules/session/__tests__/sessionStore.test.ts`
 - `src/modules/settings/__tests__/SettingsStore.test.ts`
+- `src/modules/print/__tests__/PrintManager.test.ts`
+- `src/modules/print/ble/__tests__/chunkWrite.test.ts`
+- `src/modules/print/ble/__tests__/selection.test.ts`
+- `src/modules/print/thermal/__tests__/compose.test.ts`
+- `src/modules/print/thermal/__tests__/dither.test.ts`
+- `src/modules/print/thermal/__tests__/raster.test.ts`
+- `src/modules/print/thermal/__tests__/escpos.test.ts`
 
 ## TDD flow for new features
 

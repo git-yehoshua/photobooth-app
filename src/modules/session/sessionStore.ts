@@ -1,12 +1,30 @@
 import { create } from 'zustand';
 
 import { LAYOUT_CONFIGS } from '../../constants/layouts';
+import { settingsStore } from '../settings/SettingsStore';
 import type { FilterPreset, FramePreset, LayoutType, PaymentMethod, SessionData, SessionState, SessionStore } from '../../types';
 
 const DEFAULT_FILTER: FilterPreset = 'original';
 const DEFAULT_FRAME: FramePreset = 'none';
 const DEFAULT_SHOT_COUNT = 8;
 const DEFAULT_LAYOUT: LayoutType = 'classic';
+
+const ALLOWED_SESSION_TRANSITIONS: Record<SessionState, SessionState[]> = {
+  IDLE: ['LAYOUT_SELECT', 'IDLE'],
+  LAYOUT_SELECT: ['QUANTITY_SELECT', 'IDLE', 'LAYOUT_SELECT'],
+  QUANTITY_SELECT: ['PAYMENT_PENDING', 'LAYOUT_SELECT', 'IDLE', 'QUANTITY_SELECT'],
+  PAYMENT_PENDING: ['PAYMENT_CONFIRMED', 'LAYOUT_SELECT', 'IDLE', 'PAYMENT_PENDING'],
+  PAYMENT_CONFIRMED: ['CAPTURING', 'IDLE', 'PAYMENT_CONFIRMED'],
+  CAPTURING: ['PHOTO_SELECTION', 'IDLE', 'CAPTURING'],
+  PHOTO_SELECTION: ['FILTER_FINALIZE', 'CAPTURING', 'IDLE', 'PHOTO_SELECTION'],
+  FILTER_FINALIZE: ['STRIP_REVIEW', 'PHOTO_SELECTION', 'IDLE', 'FILTER_FINALIZE'],
+  STRIP_REVIEW: ['PRINTING', 'FILTER_FINALIZE', 'IDLE', 'STRIP_REVIEW'],
+  PRINTING: ['SHARING', 'ERROR_PRINT', 'IDLE', 'PRINTING'],
+  SHARING: ['RESETTING', 'IDLE', 'SHARING'],
+  ERROR_PRINT: ['PRINTING', 'SHARING', 'IDLE', 'ERROR_PRINT'],
+  IDLE_WARNING: ['RESETTING', 'IDLE', 'IDLE_WARNING'],
+  RESETTING: ['IDLE', 'RESETTING'],
+};
 
 function createSessionId(): string {
   return `${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
@@ -38,21 +56,28 @@ const setStateFromLayout = (layout: LayoutType) => ({
   requiredSelections: LAYOUT_CONFIGS[layout].requiredSelections,
 });
 
+function canTransition(from: SessionState, to: SessionState): boolean {
+  return ALLOWED_SESSION_TRANSITIONS[from].includes(to);
+}
+
 export const useSessionStore = create<SessionStore>((set, get) => ({
   ...getInitialSessionData(),
   actions: {
     startSession: () => {
-      const hasActiveSession = get().sessionId !== null;
-      if (hasActiveSession) {
-        return;
-      }
-
+      const settings = settingsStore.getSettings();
       set({
+        ...getInitialSessionData(),
         sessionId: createSessionId(),
         state: 'LAYOUT_SELECT',
+        totalShotsRequired: settings.totalShotsPerSession,
       });
     },
     transitionTo: (state: SessionState) => {
+      const currentState = get().state;
+      if (!canTransition(currentState, state)) {
+        return;
+      }
+
       set({ state });
     },
     setLayout: (layout: LayoutType) => {
@@ -64,9 +89,19 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       set({ quantity });
     },
     setPaymentMethod: (method: PaymentMethod) => {
+      const currentState = get().state;
+      if (!canTransition(currentState, 'PAYMENT_PENDING')) {
+        return;
+      }
+
       set({ paymentMethod: method, state: 'PAYMENT_PENDING' });
     },
     confirmPayment: () => {
+      const currentState = get().state;
+      if (!canTransition(currentState, 'PAYMENT_CONFIRMED')) {
+        return;
+      }
+
       set({ state: 'PAYMENT_CONFIRMED' });
     },
     addCapturedPhoto: (uri: string) => {

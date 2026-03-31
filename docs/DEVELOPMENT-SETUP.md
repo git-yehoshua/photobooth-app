@@ -54,6 +54,10 @@ npm start
 - For physical device with Expo Go: scan QR
 - For emulator/device build with native modules: `npm run android`
 
+Note for MVP thermal printing:
+- `react-native-ble-manager` requires a development build.
+- BLE printer scan/connect/test-print will not work in plain Expo Go.
+
 ## 5) Web support
 
 Web dependencies are included (`react-dom`, `react-native-web`), so Metro no longer warns when web platform is initialized.

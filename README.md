@@ -52,11 +52,16 @@ npm run prebuild:android
 - `docs/DEVELOPMENT-SETUP.md`
 - `docs/TDD.md`
 - `docs/CICD.md`
+- `docs/EXECUTION-PLAN.md`
+- `docs/PRINT-STRATEGY.md`
+- `docs/TASK-BOARD-MVP-THERMAL.md`
+- `docs/MVP-ITERATION-1.md`
+- `docs/DEPENDENCY-DECISIONS-2026-03-31.md`
 
 ## Next implementation slices
 
 1. Session state machine completion and transitions hardening
-2. Camera + pipeline modules (Vision Camera + Skia)
+2. Camera + pipeline modules (`expo-camera` MVP baseline, VisionCamera spike only if needed)
 3. Print subsystem (ESC/POS + BLE/Wi-Fi/USB transports)
 4. Share subsystem (Worker client + upload queue)
 5. Full admin settings surface and persistence

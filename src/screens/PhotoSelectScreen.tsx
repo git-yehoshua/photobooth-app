@@ -1,10 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { GuestStackParamList } from '../app/navigationTypes';
 import { GhostButton } from '../components/GhostButton';
-import { PlaceholderCard } from '../components/PlaceholderCard';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { colors } from '../constants/colors';
@@ -13,30 +13,74 @@ import { useSessionStore } from '../modules/session/sessionStore';
 
 type Props = NativeStackScreenProps<GuestStackParamList, 'PhotoSelect'>;
 
+function toggleOrderedSelection(current: number[], index: number, maxSelections: number): number[] {
+  if (current.includes(index)) {
+    return current.filter((value) => value !== index);
+  }
+
+  if (current.length >= maxSelections) {
+    return current;
+  }
+
+  return [...current, index];
+}
+
 export function PhotoSelectScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const capturedPhotos = useSessionStore((state) => state.capturedPhotos);
   const requiredSelections = useSessionStore((state) => state.requiredSelections);
+  const selectedPhotoIndices = useSessionStore((state) => state.selectedPhotoIndices);
   const actions = useSessionStore((state) => state.actions);
 
-  const applyMockSelection = () => {
-    const mockSelection = capturedPhotos
-      .slice(0, requiredSelections)
-      .map((_, index) => index);
+  useEffect(() => {
+    actions.transitionTo('PHOTO_SELECTION');
+  }, [actions]);
 
-    actions.setSelectedPhotos(mockSelection);
+  const handleToggle = (index: number) => {
+    const next = toggleOrderedSelection(selectedPhotoIndices, index, requiredSelections);
+    actions.setSelectedPhotos(next);
   };
 
+  const canProceed = selectedPhotoIndices.length === requiredSelections;
+  const helperText =
+    selectedPhotoIndices.length === requiredSelections
+      ? 'Selection complete. Continue to finalize.'
+      : `Select ${requiredSelections - selectedPhotoIndices.length} more photo(s).`;
+
   return (
-    <ScreenFrame
-      subtitle={`Need ${requiredSelections} selected photos`}
-      title={t('photoSelect.title')}
-    >
-      <PlaceholderCard body="Photo grid, order badges, and lightbox interactions are scaffolded for a dedicated Phase 2 pass." />
-      <Text style={styles.caption}>Captured photos in session: {capturedPhotos.length}</Text>
+    <ScreenFrame subtitle={`Need ${requiredSelections} selected photos`} title={t('photoSelect.title')}>
+      <Text style={styles.caption}>{helperText}</Text>
+      <View style={styles.grid}>
+        {capturedPhotos.map((uri, index) => {
+          const order = selectedPhotoIndices.indexOf(index);
+          const selected = order >= 0;
+
+          return (
+            <Pressable
+              key={`${uri}-${index}`}
+              onPress={() => handleToggle(index)}
+              style={[styles.photoCell, selected && styles.photoCellSelected]}
+              testID={`photo-select-item-${index}`}
+            >
+              <Image source={{ uri }} style={styles.photo} />
+              {selected ? (
+                <View style={styles.orderBadge}>
+                  <Text style={styles.orderBadgeText}>{order + 1}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
+
       <View style={styles.actions}>
-        <GhostButton label="Mock select photos" onPress={applyMockSelection} />
-        <PrimaryButton label={t('common.next')} onPress={() => navigation.navigate('FilterFinalize')} />
+        <GhostButton label={t('common.back')} onPress={() => navigation.goBack()} testID="photo-select-back-button" />
+        <PrimaryButton
+          label={t('common.next')}
+          onPress={() => navigation.navigate('FilterFinalize')}
+          disabled={!canProceed}
+          testID="photo-select-next-button"
+        />
       </View>
     </ScreenFrame>
   );
@@ -46,6 +90,44 @@ const styles = StyleSheet.create({
   caption: {
     color: colors.textMuted,
     fontSize: 14,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  photoCell: {
+    borderColor: 'rgba(200,214,245,0.2)',
+    borderRadius: 12,
+    borderWidth: 1,
+    height: 92,
+    overflow: 'hidden',
+    position: 'relative',
+    width: '31%',
+  },
+  photoCellSelected: {
+    borderColor: colors.accentGlow,
+    borderWidth: 2,
+  },
+  photo: {
+    height: '100%',
+    width: '100%',
+  },
+  orderBadge: {
+    alignItems: 'center',
+    backgroundColor: colors.accentPink,
+    borderRadius: 999,
+    height: 24,
+    justifyContent: 'center',
+    position: 'absolute',
+    right: 6,
+    top: 6,
+    width: 24,
+  },
+  orderBadgeText: {
+    color: colors.bgPrimary,
+    fontSize: 12,
+    fontWeight: '700',
   },
   actions: {
     gap: spacing.md,

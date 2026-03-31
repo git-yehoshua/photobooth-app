@@ -64,6 +64,7 @@ export function PaymentScreen({ navigation }: Props) {
             <Pressable
               key={method}
               onPress={() => actions.setPaymentMethod(method)}
+              testID={`payment-method-${method}`}
               style={[styles.methodRow, selected && styles.selectedMethodRow]}
             >
               <Text style={styles.methodLabel}>{PAYMENT_METHOD_LABELS[method]}</Text>
@@ -73,11 +74,12 @@ export function PaymentScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.footerActions}>
-        <GhostButton label={t('common.back')} onPress={() => navigation.goBack()} />
+        <GhostButton label={t('common.back')} onPress={() => navigation.goBack()} testID="payment-back-button" />
         <PrimaryButton
           disabled={!paymentMethod}
           label={t('payment.confirm')}
           onPress={confirmPayment}
+          testID="payment-confirm-button"
         />
       </View>
     </ScreenFrame>

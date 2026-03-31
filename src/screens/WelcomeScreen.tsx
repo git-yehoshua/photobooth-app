@@ -43,22 +43,22 @@ export function WelcomeScreen({ navigation }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.topRow}>
-        <Pressable onPress={openAdmin} style={styles.adminButton}>
+        <Pressable onPress={openAdmin} style={styles.adminButton} testID="welcome-admin-button">
           <Text style={styles.adminButtonText}>{t('welcome.admin')}</Text>
         </Pressable>
-        <Pressable onPress={cycleLanguage} style={styles.languageButton}>
+        <Pressable onPress={cycleLanguage} style={styles.languageButton} testID="welcome-language-button">
           <Text style={styles.languageButtonText}>{activeLanguage.toUpperCase()}</Text>
         </Pressable>
       </View>
 
-      <Pressable onPress={startSession} style={styles.touchArea}>
+      <Pressable onPress={startSession} style={styles.touchArea} testID="welcome-touch-area">
         <View style={styles.center}>
           <Text style={styles.title}>{t('welcome.title')}</Text>
           <Text style={styles.subtitle}>{t('welcome.subtitle')}</Text>
         </View>
 
         <View style={styles.footer}>
-          <PrimaryButton label={t('welcome.begin')} onPress={startSession} />
+          <PrimaryButton label={t('welcome.begin')} onPress={startSession} testID="welcome-begin-button" />
         </View>
       </Pressable>
     </View>

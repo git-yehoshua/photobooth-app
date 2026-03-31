@@ -7,14 +7,16 @@ interface GhostButtonProps {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  testID?: string;
 }
 
-export function GhostButton({ label, onPress, disabled = false }: GhostButtonProps) {
+export function GhostButton({ label, onPress, disabled = false, testID }: GhostButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
+      testID={testID}
       style={({ pressed }) => [
         styles.button,
         disabled && styles.disabledButton,

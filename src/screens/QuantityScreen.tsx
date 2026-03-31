@@ -38,6 +38,7 @@ export function QuantityScreen({ navigation }: Props) {
             <Pressable
               key={option}
               onPress={() => actions.setQuantity(option)}
+              testID={`quantity-option-${option}`}
               style={[styles.quantityChip, selected && styles.selectedChip]}
             >
               <Text style={[styles.quantityLabel, selected && styles.selectedLabel]}>{option}</Text>
@@ -52,8 +53,8 @@ export function QuantityScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.footerActions}>
-        <GhostButton label={t('common.back')} onPress={() => navigation.goBack()} />
-        <PrimaryButton label={t('common.next')} onPress={proceed} />
+        <GhostButton label={t('common.back')} onPress={() => navigation.goBack()} testID="quantity-back-button" />
+        <PrimaryButton label={t('common.next')} onPress={proceed} testID="quantity-next-button" />
       </View>
     </ScreenFrame>
   );

@@ -45,6 +45,7 @@ export function LayoutSelectScreen({ navigation }: Props) {
             <Pressable
               key={layoutType}
               onPress={() => selectLayout(layoutType)}
+              testID={`layout-option-${layoutType}`}
               style={[styles.card, isSelected && styles.selectedCard]}
             >
               <Text style={styles.cardLabel}>{LAYOUT_CONFIGS[layoutType].label}</Text>
@@ -54,8 +55,8 @@ export function LayoutSelectScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.footerActions}>
-        <GhostButton label={t('common.back')} onPress={() => navigation.navigate('Welcome')} />
-        <PrimaryButton disabled={!selectedLayout} label={t('common.next')} onPress={proceed} />
+        <GhostButton label={t('common.back')} onPress={() => navigation.navigate('Welcome')} testID="layout-back-button" />
+        <PrimaryButton disabled={!selectedLayout} label={t('common.next')} onPress={proceed} testID="layout-next-button" />
       </View>
     </ScreenFrame>
   );
