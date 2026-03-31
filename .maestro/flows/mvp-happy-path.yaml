@@ -1,0 +1,48 @@
+appId: com.yourbooth.app
+name: MVP Happy Path (Thermal BLE)
+---
+# Preconditions:
+# 1) Use development build (not plain Expo Go) with this project loaded.
+# 2) Printer is already configured and test-print verified in Admin > Printer Setup.
+
+- assertVisible: "Tap to Begin"
+- tapOn:
+    id: "welcome-begin-button"
+
+- tapOn:
+    id: "layout-option-solo"
+- tapOn:
+    id: "layout-next-button"
+
+- tapOn:
+    id: "quantity-option-1"
+- tapOn:
+    id: "quantity-next-button"
+
+- tapOn:
+    id: "payment-method-cash"
+- tapOn:
+    id: "payment-confirm-button"
+
+- tapOn:
+    id: "camera-capture-button"
+- tapOn:
+    id: "camera-next-button"
+
+- tapOn:
+    id: "photo-select-item-0"
+- tapOn:
+    id: "photo-select-next-button"
+
+- tapOn:
+    id: "filter-next-button"
+- tapOn:
+    id: "strip-review-print-button"
+
+- assertVisible:
+    id: "share-done-button"
+    timeout: 90000
+- tapOn:
+    id: "share-done-button"
+
+- assertVisible: "Tap to Begin"

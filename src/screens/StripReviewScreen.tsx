@@ -1,15 +1,17 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useEffect } from 'react';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 
-import type { GuestStackParamList } from '../app/navigationTypes';
+import type { GuestStackParamList, RootStackParamList } from '../app/navigationTypes';
 import { GhostButton } from '../components/GhostButton';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
+import { getPrinterReadiness } from '../modules/print';
 import { useSessionStore } from '../modules/session/sessionStore';
+import { settingsStore } from '../modules/settings/SettingsStore';
 
 type Props = NativeStackScreenProps<GuestStackParamList, 'StripReview'>;
 
@@ -21,14 +23,24 @@ export function StripReviewScreen({ navigation }: Props) {
   const selectedLayout = useSessionStore((state) => state.selectedLayout);
   const activeFilter = useSessionStore((state) => state.activeFilter);
   const actions = useSessionStore((state) => state.actions);
+  const printerReadiness = getPrinterReadiness(settingsStore.getSettings().printerConfig);
 
   useEffect(() => {
     actions.transitionTo('STRIP_REVIEW');
   }, [actions]);
 
   const proceedToPrint = () => {
+    if (!printerReadiness.ready) {
+      return;
+    }
+
     actions.transitionTo('PRINTING');
     navigation.navigate('Printing');
+  };
+
+  const openPrinterSetup = () => {
+    const parent = navigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
+    parent?.navigate('AdminAccess', { redirectTo: 'PrinterSetup' });
   };
 
   const selectedUris = selectedIndices
@@ -50,9 +62,25 @@ export function StripReviewScreen({ navigation }: Props) {
       </View>
 
       <Text style={styles.caption}>Confirm to print using the connected thermal BLE printer.</Text>
+      <View style={styles.readinessCard} testID="strip-review-printer-readiness-card">
+        <Text style={styles.readinessTitle}>Printer status: {printerReadiness.statusLabel}</Text>
+        <Text style={styles.readinessReason}>{printerReadiness.reason}</Text>
+        {!printerReadiness.ready ? (
+          <GhostButton
+            label="Configure printer"
+            onPress={openPrinterSetup}
+            testID="strip-review-configure-printer-button"
+          />
+        ) : null}
+      </View>
+
       <View style={styles.actionsRow}>
         <GhostButton label="Edit" onPress={() => navigation.goBack()} testID="strip-review-edit-button" />
-        <PrimaryButton label="Print now" onPress={proceedToPrint} testID="strip-review-print-button" />
+        <PrimaryButton
+          label={printerReadiness.ready ? 'Print now' : 'Fix printer setup'}
+          onPress={printerReadiness.ready ? proceedToPrint : openPrinterSetup}
+          testID="strip-review-print-button"
+        />
       </View>
     </ScreenFrame>
   );
@@ -83,6 +111,24 @@ const styles = StyleSheet.create({
   caption: {
     color: colors.textMuted,
     fontSize: 14,
+  },
+  readinessCard: {
+    backgroundColor: colors.bgCard,
+    borderColor: 'rgba(200,214,245,0.14)',
+    borderRadius: 14,
+    borderWidth: 1,
+    gap: spacing.sm,
+    padding: spacing.md,
+  },
+  readinessTitle: {
+    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  readinessReason: {
+    color: colors.textMuted,
+    fontSize: 13,
+    lineHeight: 18,
   },
   actionsRow: {
     gap: spacing.md,

@@ -1,0 +1,56 @@
+appId: com.yourbooth.app
+name: MVP Print Failure Recovery
+---
+# Preconditions:
+# 1) Use development build (not plain Expo Go) with this project loaded.
+# 2) Printer profile exists, then set invalid BLE UUID override in Admin > Printer Setup
+#    to force print failure for this test run.
+
+- assertVisible: "Tap to Begin"
+- tapOn:
+    id: "welcome-begin-button"
+
+- tapOn:
+    id: "layout-option-solo"
+- tapOn:
+    id: "layout-next-button"
+
+- tapOn:
+    id: "quantity-option-1"
+- tapOn:
+    id: "quantity-next-button"
+
+- tapOn:
+    id: "payment-method-cash"
+- tapOn:
+    id: "payment-confirm-button"
+
+- tapOn:
+    id: "camera-capture-button"
+- tapOn:
+    id: "camera-next-button"
+
+- tapOn:
+    id: "photo-select-item-0"
+- tapOn:
+    id: "photo-select-next-button"
+
+- tapOn:
+    id: "filter-next-button"
+- tapOn:
+    id: "strip-review-print-button"
+
+- assertVisible:
+    id: "printing-retry-button"
+    timeout: 90000
+- assertVisible:
+    id: "printing-skip-button"
+
+- tapOn:
+    id: "printing-skip-button"
+- assertVisible:
+    id: "share-done-button"
+
+- tapOn:
+    id: "share-done-button"
+- assertVisible: "Tap to Begin"

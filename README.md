@@ -35,7 +35,15 @@ npm run typecheck
 
 ```bash
 npm run lint
+npm run lint:check
 npm test
+```
+
+## E2E (Maestro)
+
+```bash
+npm run e2e:maestro:happy
+npm run e2e:maestro:failure
 ```
 
 ## Native sync note
@@ -57,6 +65,9 @@ npm run prebuild:android
 - `docs/TASK-BOARD-MVP-THERMAL.md`
 - `docs/MVP-ITERATION-1.md`
 - `docs/DEPENDENCY-DECISIONS-2026-03-31.md`
+- `docs/SECURITY-REVIEW-2026-03-31.md`
+- `docs/RELEASE-CHECKLIST-MVP-THERMAL.md`
+- `.maestro/README.md`
 
 ## Next implementation slices
 

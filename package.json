@@ -7,13 +7,16 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "eslint .",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint .",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:ci": "jest --runInBand --ci",
+    "e2e:maestro:happy": "maestro test .maestro/flows/mvp-happy-path.yaml",
+    "e2e:maestro:failure": "maestro test .maestro/flows/mvp-print-failure-recovery.yaml",
     "typecheck": "tsc --noEmit",
     "prebuild:android": "expo prebuild --platform android --no-install",
-    "ci": "npm run lint && npm run typecheck && npm run test:ci"
+    "ci": "npm run lint:check && npm run typecheck && npm run test:ci"
   },
   "dependencies": {
     "@react-navigation/native": "^7.2.2",
@@ -21,6 +24,7 @@
     "base64-js": "^1.5.1",
     "expo": "~54.0.33",
     "expo-camera": "~17.0.10",
+    "expo-crypto": "~15.0.8",
     "expo-file-system": "~19.0.21",
     "expo-localization": "~17.0.8",
     "expo-status-bar": "~3.0.9",

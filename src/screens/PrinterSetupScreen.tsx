@@ -35,6 +35,14 @@ function normalizeUuidInput(value: string): string {
   return value.trim();
 }
 
+function formatLastTestPrint(timestamp?: number): string {
+  if (!timestamp || Number.isNaN(timestamp)) {
+    return 'Not tested yet';
+  }
+
+  return new Date(timestamp).toLocaleString();
+}
+
 function resolveErrorMessage(error: unknown): string {
   if (error instanceof BleUnavailableError) {
     return 'BLE manager is unavailable here. Use a development build on Android/iOS device.';
@@ -235,6 +243,10 @@ export function PrinterSetupScreen({ navigation }: Props) {
         characteristicUUID: printerConfig.bleCharacteristicUUID,
         writeType: printerConfig.bleWriteType ?? 'auto',
       });
+      updatePrinterConfig({
+        ...printerConfig,
+        lastTestPrintAt: Date.now(),
+      });
       setStatusMessage('Test print command sent successfully.');
     } catch (error) {
       setStatusMessage(resolveErrorMessage(error));
@@ -299,6 +311,8 @@ export function PrinterSetupScreen({ navigation }: Props) {
               <Text style={styles.uuidValue}>{printerConfig.bleCharacteristicUUID || 'Not detected yet'}</Text>
               <Text style={styles.uuidLabel}>Write type</Text>
               <Text style={styles.uuidValue}>{printerConfig.bleWriteType || 'auto'}</Text>
+              <Text style={styles.uuidLabel}>Last test print</Text>
+              <Text style={styles.uuidValue}>{formatLastTestPrint(printerConfig.lastTestPrintAt)}</Text>
             </View>
 
             <View style={styles.overrideCard}>

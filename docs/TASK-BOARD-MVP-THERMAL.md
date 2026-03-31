@@ -7,7 +7,7 @@
 - [x] C2 complete for MVP path (compose + dither + ESC/POS + wiring)
 - [x] C3 mostly complete (BLE scan/connect/disconnect, retry writes, test print, copy loop)
 - [x] C4 complete for guest path (real print submission, progress, retry/skip, reset-to-welcome)
-- [ ] C5 pending (Maestro e2e flows, security pass, release checklist)
+- [~] C5 in progress (Maestro flow files, admin PIN gate, release/security docs done; physical run sign-off pending)
 
 Anti-drift decision:
 - Keep all new work tied to `capture -> format -> thermal BLE print` and C5 release readiness.

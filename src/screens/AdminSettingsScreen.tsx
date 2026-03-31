@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import type { AdminStackParamList, RootStackParamList } from '../app/navigationTypes';
@@ -9,6 +10,7 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
+import { getPrinterReadiness } from '../modules/print';
 import { defaultOperatorSettings, settingsStore } from '../modules/settings/SettingsStore';
 import type { SupportedLanguage } from '../types';
 
@@ -19,6 +21,14 @@ const SUPPORTED_LANGUAGES: SupportedLanguage[] = ['en', 'ko', 'fil'];
 export function AdminSettingsScreen({ navigation }: Props) {
   const { i18n, t } = useTranslation();
   const [settings, setSettings] = useState(settingsStore.getSettings());
+  const printerReadiness = getPrinterReadiness(settings.printerConfig);
+  const isDefaultPin = settings.pinHash === defaultOperatorSettings.pinHash;
+
+  useFocusEffect(
+    useCallback(() => {
+      setSettings(settingsStore.getSettings());
+    }, [])
+  );
 
   const cycleLanguage = () => {
     const activeLanguage = SUPPORTED_LANGUAGES.find((code) => i18n.language.startsWith(code)) ?? 'en';
@@ -61,10 +71,22 @@ export function AdminSettingsScreen({ navigation }: Props) {
         <Text style={styles.rowValue}>{settings.freeMode ? 'ON' : 'OFF'}</Text>
       </Pressable>
 
+      <Pressable onPress={() => navigation.navigate('PinSettings')} style={styles.card} testID="admin-pin-settings-card">
+        <Text style={styles.rowLabel}>Admin PIN</Text>
+        <Text style={[styles.rowValue, isDefaultPin && styles.warningValue]}>{isDefaultPin ? 'Default (change it)' : 'Configured'}</Text>
+      </Pressable>
+
+      <Pressable onPress={() => navigation.navigate('PrinterSetup')} style={styles.card} testID="admin-printer-status-card">
+        <Text style={styles.rowLabel}>Printer</Text>
+        <Text style={[styles.rowValue, printerReadiness.ready && styles.readyValue]}>{printerReadiness.statusLabel}</Text>
+      </Pressable>
+
+      <Text style={styles.helperText}>{printerReadiness.reason}</Text>
+
       <View style={styles.actions}>
-        <GhostButton label="Manage printer" onPress={() => navigation.navigate('PrinterSetup')} />
-        <GhostButton label="Reset defaults" onPress={resetDefaults} />
-        <PrimaryButton label={t('adminSettings.exit')} onPress={exitToWelcome} />
+        <GhostButton label="Manage printer" onPress={() => navigation.navigate('PrinterSetup')} testID="admin-manage-printer-button" />
+        <GhostButton label="Reset defaults" onPress={resetDefaults} testID="admin-reset-defaults-button" />
+        <PrimaryButton label={t('adminSettings.exit')} onPress={exitToWelcome} testID="admin-exit-button" />
       </View>
     </ScreenFrame>
   );
@@ -90,6 +112,17 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: 14,
     fontWeight: '600',
+  },
+  readyValue: {
+    color: colors.success,
+  },
+  warningValue: {
+    color: colors.error,
+  },
+  helperText: {
+    color: colors.textMuted,
+    fontSize: 12,
+    lineHeight: 18,
   },
   actions: {
     gap: spacing.md,

@@ -16,9 +16,13 @@ export type GuestStackParamList = {
 export type AdminStackParamList = {
   AdminSettings: undefined;
   PrinterSetup: undefined;
+  PinSettings: undefined;
 };
 
 export type RootStackParamList = {
   GuestFlow: NavigatorScreenParams<GuestStackParamList> | undefined;
+  AdminAccess: {
+    redirectTo?: keyof AdminStackParamList;
+  } | undefined;
   AdminFlow: NavigatorScreenParams<AdminStackParamList> | undefined;
 };

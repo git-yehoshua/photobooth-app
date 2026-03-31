@@ -57,6 +57,7 @@ export const defaultOperatorSettings: OperatorSettings = {
     bleServiceUUID: '',
     bleCharacteristicUUID: '',
     bleWriteType: 'auto',
+    lastTestPrintAt: undefined,
   },
   copiesPerSession: 1,
   printQuality: 'standard',

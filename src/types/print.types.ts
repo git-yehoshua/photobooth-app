@@ -12,6 +12,7 @@ export interface PrinterConfig {
   bleServiceUUID?: string;
   bleCharacteristicUUID?: string;
   bleWriteType?: 'auto' | 'withoutResponse' | 'withResponse';
+  lastTestPrintAt?: number;
 }
 
 export interface PrintTransport {
