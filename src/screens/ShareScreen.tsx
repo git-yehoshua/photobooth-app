@@ -38,9 +38,9 @@ export function ShareScreen({ navigation }: Props) {
 
   return (
     <ScreenFrame title={t('share.title')}>
-      <PlaceholderCard body="QR rendering, upload status, and retry queue indicators are staged for share module integration." />
+      <PlaceholderCard body={t('share.placeholder')} />
       <Text style={styles.caption}>
-        Session will auto-reset in {idleTimeoutSeconds}s, or tap Done now.
+        {t('share.autoReset', { seconds: idleTimeoutSeconds })}
       </Text>
       <View style={styles.actions}>
         <PrimaryButton label={t('common.done')} onPress={finish} testID="share-done-button" />

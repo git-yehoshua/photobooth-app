@@ -9,23 +9,22 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
-import { BleThermalAdapter, printManager } from '../modules/print';
 import { useSessionStore } from '../modules/session/sessionStore';
 
 type Props = NativeStackScreenProps<GuestStackParamList, 'Printing'>;
 
 type CopyStatus = 'queued' | 'printing' | 'done' | 'failed';
 
-function copyStatusLabel(status: CopyStatus): string {
+function copyStatusKey(status: CopyStatus): string {
   switch (status) {
     case 'printing':
-      return 'Printing';
+      return 'printing.copyStatus.printing';
     case 'done':
-      return 'Done';
+      return 'printing.copyStatus.done';
     case 'failed':
-      return 'Failed';
+      return 'printing.copyStatus.failed';
     default:
-      return 'Queued';
+      return 'printing.copyStatus.queued';
   }
 }
 
@@ -33,13 +32,12 @@ export function PrintingScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const quantity = useSessionStore((state) => state.quantity);
   const selectedLayout = useSessionStore((state) => state.selectedLayout);
-  const activeFilter = useSessionStore((state) => state.activeFilter);
   const capturedPhotos = useSessionStore((state) => state.capturedPhotos);
   const selectedPhotoIndices = useSessionStore((state) => state.selectedPhotoIndices);
   const actions = useSessionStore((state) => state.actions);
   const sessionId = useSessionStore((state) => state.sessionId);
 
-  const [statusMessage, setStatusMessage] = useState('Preparing print job...');
+  const [statusMessage, setStatusMessage] = useState(t('printing.preparing'));
   const [isPrinting, setIsPrinting] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [activeCopy, setActiveCopy] = useState<number>(0);
@@ -56,8 +54,13 @@ export function PrintingScreen({ navigation }: Props) {
     [capturedPhotos, selectedPhotoIndices]
   );
 
-  useEffect(() => {
+  const ensureThermalAdapterReady = useCallback(async () => {
+    const [{ BleThermalAdapter }, { printManager }] = await Promise.all([
+      import('../modules/print/adapters/BleThermalAdapter'),
+      import('../modules/print/PrintManager'),
+    ]);
     printManager.registerAdapter(new BleThermalAdapter());
+    return printManager;
   }, []);
 
   const skipToShare = useCallback(() => {
@@ -69,13 +72,13 @@ export function PrintingScreen({ navigation }: Props) {
     async (startFromCopy = 1) => {
       if (!selectedLayout) {
         setHasError(true);
-        setStatusMessage('Missing layout. Go back and choose a layout first.');
+        setStatusMessage(t('printing.errorMissingLayout'));
         return;
       }
 
       if (selectedPhotoUris.length === 0) {
         setHasError(true);
-        setStatusMessage('No selected photos available. Go back and choose photos first.');
+        setStatusMessage(t('printing.errorMissingPhotos'));
         return;
       }
 
@@ -88,7 +91,9 @@ export function PrintingScreen({ navigation }: Props) {
         for (let copyIndex = startFromCopy; copyIndex <= totalCopies; copyIndex += 1) {
           workingCopy = copyIndex;
           setActiveCopy(copyIndex);
-          setStatusMessage(`Printing copy ${copyIndex} of ${totalCopies}...`);
+          const activeTone = useSessionStore.getState().activeFilter === 'bw' ? t('finalize.tones.bw') : t('finalize.tones.grayscale');
+          setStatusMessage(`${t('printing.copyProgress', { current: copyIndex, total: totalCopies })} · ${activeTone}`);
+          const printManager = await ensureThermalAdapterReady();
 
           await printManager.print({
             id: `print-${sessionId ?? Date.now()}-${copyIndex}`,
@@ -96,14 +101,14 @@ export function PrintingScreen({ navigation }: Props) {
             copies: 1,
             layout: selectedLayout,
             sourceUris: selectedPhotoUris,
-            filterPreset: activeFilter,
+            filterPreset: useSessionStore.getState().activeFilter,
           });
 
           setCompletedCopies(copyIndex);
         }
 
         setActiveCopy(0);
-        setStatusMessage('All copies sent to printer. Moving to share...');
+        setStatusMessage(t('printing.doneMovingToShare'));
         actions.transitionTo('SHARING');
         navigation.replace('Share');
       } catch (error) {
@@ -112,15 +117,15 @@ export function PrintingScreen({ navigation }: Props) {
         setFailedCopy(workingCopy);
 
         if (error instanceof Error) {
-          setStatusMessage(`Print failed on copy ${workingCopy}: ${error.message}`);
+          setStatusMessage(t('printing.errorWithMessage', { copy: workingCopy, message: error.message }));
         } else {
-          setStatusMessage(`Print failed on copy ${workingCopy}.`);
+          setStatusMessage(t('printing.errorGeneric', { copy: workingCopy }));
         }
       } finally {
         setIsPrinting(false);
       }
     },
-    [actions, activeFilter, navigation, selectedLayout, selectedPhotoUris, sessionId, totalCopies]
+    [actions, ensureThermalAdapterReady, navigation, selectedLayout, selectedPhotoUris, sessionId, t, totalCopies]
   );
 
   useEffect(() => {
@@ -161,7 +166,7 @@ export function PrintingScreen({ navigation }: Props) {
   };
 
   return (
-    <ScreenFrame subtitle={`Queued copies: ${totalCopies}`} title={t('printing.title')}>
+    <ScreenFrame subtitle={t('printing.queuedCopies', { count: totalCopies })} title={t('printing.title')}>
       <View style={styles.statusCard}>
         <Text style={styles.statusText}>{statusMessage}</Text>
       </View>
@@ -169,9 +174,9 @@ export function PrintingScreen({ navigation }: Props) {
       <View style={styles.progressList}>
         {copyStatuses.map((copy) => (
           <View key={copy.copyNumber} style={styles.progressRow}>
-            <Text style={styles.progressLabel}>Copy {copy.copyNumber}</Text>
+            <Text style={styles.progressLabel}>{t('printing.copyLabel', { copy: copy.copyNumber })}</Text>
             <Text style={[styles.progressValue, copy.status === 'failed' && styles.failedValue]}>
-              {copyStatusLabel(copy.status)}
+              {t(copyStatusKey(copy.status))}
             </Text>
           </View>
         ))}
@@ -180,13 +185,13 @@ export function PrintingScreen({ navigation }: Props) {
       {hasError ? (
         <View style={styles.actions}>
           <GhostButton
-            label="Skip for now"
+            label={t('printing.skip')}
             onPress={skipToShare}
             disabled={isPrinting}
             testID="printing-skip-button"
           />
           <PrimaryButton
-            label={isPrinting ? 'Retrying...' : 'Try again'}
+            label={isPrinting ? t('printing.retrying') : t('printing.retry')}
             onPress={retryFailed}
             disabled={isPrinting}
             testID="printing-retry-button"
@@ -200,7 +205,7 @@ export function PrintingScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   statusCard: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.14)',
+    borderColor: colors.borderSubtle,
     borderRadius: 16,
     borderWidth: 1,
     minHeight: 88,
@@ -213,7 +218,7 @@ const styles = StyleSheet.create({
   },
   progressList: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.14)',
+    borderColor: colors.borderSubtle,
     borderRadius: 16,
     borderWidth: 1,
     gap: spacing.sm,

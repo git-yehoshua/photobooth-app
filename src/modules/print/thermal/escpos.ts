@@ -1,6 +1,6 @@
 import type { FilterPreset, LayoutType, PaperWidthMM } from '../../../types';
 import { composeThermalStripBitmap } from './compose';
-import { floydSteinbergDither } from './dither';
+import { floydSteinbergDither, thresholdBitmap } from './dither';
 import { concatRasterCommands, encodeEscPosRaster } from './raster';
 
 const ESC = 0x1b;
@@ -51,9 +51,12 @@ interface ThermalPhotoPayloadOptions {
 }
 
 export async function buildEscPosThermalPhotoPayload(options: ThermalPhotoPayloadOptions): Promise<Uint8Array> {
-  const composed = await composeThermalStripBitmap(options);
-  const dithered = floydSteinbergDither(composed);
-  const raster = encodeEscPosRaster(dithered);
+  const composed = await composeThermalStripBitmap({
+    ...options,
+    filterPreset: options.filterPreset === 'bw' ? 'original' : options.filterPreset,
+  });
+  const rasterReady = options.filterPreset === 'bw' ? thresholdBitmap(composed, 152) : floydSteinbergDither(composed);
+  const raster = encodeEscPosRaster(rasterReady);
 
   const init = new Uint8Array([ESC, 0x40, ESC, 0x61, 0x01]);
   const feedAndCut = new Uint8Array([LF, LF, LF, GS, 0x56, 0x00]);

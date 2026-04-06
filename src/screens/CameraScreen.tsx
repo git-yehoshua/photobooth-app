@@ -38,7 +38,10 @@ export function CameraScreen({ navigation }: Props) {
   const cameraRef = useRef<CameraView>(null);
   const cancelAutoCaptureRef = useRef(false);
 
-  const shotCounter = useMemo(() => `${capturedCount} / ${requiredShots}`, [capturedCount, requiredShots]);
+  const shotCounter = useMemo(
+    () => t('camera.shotCounter', { current: capturedCount, total: requiredShots }),
+    [capturedCount, requiredShots, t]
+  );
 
   useEffect(() => {
     actions.transitionTo('CAPTURING');
@@ -117,7 +120,7 @@ export function CameraScreen({ navigation }: Props) {
           break;
         }
 
-        await runCountdown(countdownSeconds, 'Capturing in');
+        await runCountdown(countdownSeconds, t('camera.capturingIn'));
         if (cancelAutoCaptureRef.current) {
           break;
         }
@@ -132,7 +135,7 @@ export function CameraScreen({ navigation }: Props) {
           break;
         }
 
-        await runCountdown(gapBetweenShotsSeconds, 'Next shot in');
+        await runCountdown(gapBetweenShotsSeconds, t('camera.nextShotIn'));
       }
     } finally {
       setIsAutoCaptureRunning(false);
@@ -150,32 +153,36 @@ export function CameraScreen({ navigation }: Props) {
 
   if (!permission) {
     return (
-      <ScreenFrame subtitle={`Shots: ${shotCounter}`} title={t('camera.title')}>
-        <Text style={styles.caption}>Loading camera permission...</Text>
+      <ScreenFrame subtitle={shotCounter} title={t('camera.title')}>
+        <Text style={styles.caption}>{t('camera.loadingPermission')}</Text>
       </ScreenFrame>
     );
   }
 
   if (!permission.granted) {
     return (
-      <ScreenFrame subtitle={`Shots: ${shotCounter}`} title={t('camera.title')}>
-        <Text style={styles.caption}>Camera permission is required to continue.</Text>
+      <ScreenFrame subtitle={shotCounter} title={t('camera.title')}>
+        <Text style={styles.caption}>{t('camera.permissionRequired')}</Text>
         <View style={styles.actions}>
-          <PrimaryButton label="Grant camera permission" onPress={requestPermission} testID="camera-permission-button" />
+          <PrimaryButton
+            label={t('camera.grantPermission')}
+            onPress={requestPermission}
+            testID="camera-permission-button"
+          />
         </View>
       </ScreenFrame>
     );
   }
 
   return (
-    <ScreenFrame subtitle={`Shots: ${shotCounter}`} title={t('camera.title')}>
+    <ScreenFrame subtitle={shotCounter} title={t('camera.title')}>
       <View style={styles.statusCard}>
         <Text style={styles.caption}>
           {isAutoCaptureRunning
             ? countdownValue != null
-              ? `${countdownLabel} ${countdownValue}...`
-              : 'Capturing...'
-            : `Ready to capture ${requiredShots} shots.`}
+              ? t('camera.countdownWithValue', { label: countdownLabel, value: countdownValue })
+              : t('camera.capturing')
+            : t('camera.readyForShots', { total: requiredShots })}
         </Text>
       </View>
 
@@ -197,25 +204,25 @@ export function CameraScreen({ navigation }: Props) {
 
       <View style={styles.actions}>
         <GhostButton
-          label={facing === 'front' ? 'Switch to back camera' : 'Switch to front camera'}
+          label={facing === 'front' ? t('camera.switchToBack') : t('camera.switchToFront')}
           onPress={() => setFacing((prev) => (prev === 'front' ? 'back' : 'front'))}
           disabled={isCapturing || isAutoCaptureRunning}
           testID="camera-switch-button"
         />
         <GhostButton
-          label={isCapturing ? 'Capturing...' : 'Capture shot now'}
+          label={isCapturing ? t('camera.capturing') : t('camera.captureNow')}
           onPress={() => captureShot(false)}
           disabled={isCapturing || isAutoCaptureRunning || capturedCount >= requiredShots}
           testID="camera-capture-button"
         />
         <GhostButton
-          label={isAutoCaptureRunning ? 'Stop auto capture' : 'Start auto capture'}
+          label={isAutoCaptureRunning ? t('camera.stopAutoCapture') : t('camera.startAutoCapture')}
           onPress={isAutoCaptureRunning ? stopAutoCapture : () => void startAutoCapture()}
           disabled={isCapturing || (!isAutoCaptureRunning && capturedCount >= requiredShots)}
           testID="camera-auto-capture-button"
         />
         <GhostButton
-          label="Retake last"
+          label={t('camera.retakeLast')}
           onPress={() => captureShot(true)}
           disabled={isCapturing || isAutoCaptureRunning || capturedCount === 0}
           testID="camera-retake-last-button"
@@ -234,7 +241,7 @@ export function CameraScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   statusCard: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.14)',
+    borderColor: colors.borderSubtle,
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: spacing.md,
@@ -242,7 +249,7 @@ const styles = StyleSheet.create({
   },
   cameraCard: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.16)',
+    borderColor: colors.borderSubtle,
     borderRadius: 16,
     borderWidth: 1,
     overflow: 'hidden',

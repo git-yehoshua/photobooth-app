@@ -37,3 +37,18 @@ export function floydSteinbergDither(bitmap: ThermalBitmap, threshold = 128): Th
     pixels: out,
   };
 }
+
+export function thresholdBitmap(bitmap: ThermalBitmap, threshold = 128): ThermalBitmap {
+  const { width, height, pixels } = bitmap;
+  const out = new Uint8Array(width * height);
+
+  for (let index = 0; index < pixels.length; index += 1) {
+    out[index] = pixels[index] < threshold ? 0 : 255;
+  }
+
+  return {
+    width,
+    height,
+    pixels: out,
+  };
+}

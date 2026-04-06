@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 
 import type { RootStackParamList } from '../app/navigationTypes';
 import { GhostButton } from '../components/GhostButton';
@@ -15,12 +16,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'AdminAccess'>;
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 30_000;
 
-function lockoutMessage(remainingMs: number): string {
-  const seconds = Math.max(1, Math.ceil(remainingMs / 1000));
-  return `Too many attempts. Try again in ${seconds}s.`;
-}
-
 export function AdminAccessScreen({ navigation, route }: Props) {
+  const { t } = useTranslation();
   const [pin, setPin] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [attempts, setAttempts] = useState(0);
@@ -31,6 +28,10 @@ export function AdminAccessScreen({ navigation, route }: Props) {
   const now = Date.now();
   const lockRemaining = lockedUntil && lockedUntil > now ? lockedUntil - now : 0;
   const isLocked = lockRemaining > 0;
+  const lockoutMessage = (remainingMs: number): string => {
+    const seconds = Math.max(1, Math.ceil(remainingMs / 1000));
+    return t('adminAccess.lockout', { seconds });
+  };
 
   const submitPin = async () => {
     if (isVerifying || isLocked) {
@@ -53,7 +54,7 @@ export function AdminAccessScreen({ navigation, route }: Props) {
         }
 
         setAttempts(nextAttempts);
-        setError(`Incorrect PIN. Attempts left: ${MAX_ATTEMPTS - nextAttempts}.`);
+        setError(t('adminAccess.incorrectPin', { attemptsLeft: MAX_ATTEMPTS - nextAttempts }));
         return;
       }
 
@@ -73,8 +74,8 @@ export function AdminAccessScreen({ navigation, route }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.title}>Operator access</Text>
-        <Text style={styles.subtitle}>Enter admin PIN to open printer and system settings.</Text>
+        <Text style={styles.title}>{t('adminAccess.title')}</Text>
+        <Text style={styles.subtitle}>{t('adminAccess.subtitle')}</Text>
         <TextInput
           autoCapitalize="none"
           autoCorrect={false}
@@ -82,7 +83,7 @@ export function AdminAccessScreen({ navigation, route }: Props) {
           keyboardType="number-pad"
           maxLength={8}
           onChangeText={setPin}
-          placeholder="PIN"
+          placeholder={t('adminAccess.pinPlaceholder')}
           placeholderTextColor={colors.textMuted}
           secureTextEntry
           style={styles.pinInput}
@@ -94,17 +95,17 @@ export function AdminAccessScreen({ navigation, route }: Props) {
       </View>
 
       <View style={styles.actions}>
-        <GhostButton label="Cancel" onPress={cancel} testID="admin-access-cancel-button" />
+        <GhostButton label={t('common.cancel')} onPress={cancel} testID="admin-access-cancel-button" />
         <PrimaryButton
           disabled={pin.trim().length === 0 || isVerifying || isLocked}
-          label={isVerifying ? 'Checking...' : 'Unlock admin'}
+          label={isVerifying ? t('adminAccess.checking') : t('adminAccess.unlock')}
           onPress={() => void submitPin()}
           testID="admin-access-submit-button"
         />
       </View>
 
       <Pressable onPress={cancel} style={styles.backHotspot} testID="admin-access-backdrop">
-        <Text style={styles.backHotspotText}>Back to welcome</Text>
+        <Text style={styles.backHotspotText}>{t('adminAccess.backToWelcome')}</Text>
       </Pressable>
     </View>
   );
@@ -119,7 +120,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.16)',
+    borderColor: colors.borderSubtle,
     borderRadius: 16,
     borderWidth: 1,
     gap: spacing.sm,
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
   },
   pinInput: {
     backgroundColor: colors.bgPrimary,
-    borderColor: 'rgba(200,214,245,0.22)',
+    borderColor: colors.borderSubtle,
     borderRadius: 12,
     borderWidth: 1,
     color: colors.textPrimary,

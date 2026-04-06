@@ -7,6 +7,7 @@ import type { AdminStackParamList } from '../app/navigationTypes';
 import { GhostButton } from '../components/GhostButton';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenFrame } from '../components/ScreenFrame';
+import { SelectionCheckmark } from '../components/SelectionCheckmark';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
 import {
@@ -15,9 +16,9 @@ import {
   BleUnavailableError,
   type BlePeripheralSummary,
   blePrinterService,
-  buildEscPosTestPrintPayload,
   selectPreferredWritableCharacteristic,
-} from '../modules/print';
+} from '../modules/print/ble/BlePrinterService';
+import { buildEscPosTestPrintPayload } from '../modules/print/thermal/escpos';
 import { settingsStore } from '../modules/settings/SettingsStore';
 import type { PaperWidthMM, PrinterConfig, PrinterTransportType } from '../types';
 
@@ -268,6 +269,7 @@ export function PrinterSetupScreen({ navigation }: Props) {
                 style={[styles.chip, printerConfig.transport === transport && styles.selectedChip]}
                 testID={`printer-transport-${transport}-chip`}
               >
+                <SelectionCheckmark size="sm" visible={printerConfig.transport === transport} />
                 <Text style={styles.chipLabel}>{transport.toUpperCase()}</Text>
               </Pressable>
             ))}
@@ -284,6 +286,7 @@ export function PrinterSetupScreen({ navigation }: Props) {
                 style={[styles.chip, printerConfig.paperWidthMM === paper && styles.selectedChip]}
                 testID={`printer-paper-${paper}-chip`}
               >
+                <SelectionCheckmark size="sm" visible={printerConfig.paperWidthMM === paper} />
                 <Text style={styles.chipLabel}>{paper}mm</Text>
               </Pressable>
             ))}
@@ -348,6 +351,7 @@ export function PrinterSetupScreen({ navigation }: Props) {
                     style={[styles.chip, manualWriteType === writeType && styles.selectedChip]}
                     testID={`printer-write-type-${writeType}-chip`}
                   >
+                    <SelectionCheckmark size="sm" visible={manualWriteType === writeType} />
                     <Text style={styles.chipLabel}>
                       {writeType === 'withoutResponse' ? 'No response' : writeType === 'withResponse' ? 'With response' : 'Auto'}
                     </Text>
@@ -376,6 +380,7 @@ export function PrinterSetupScreen({ navigation }: Props) {
                       style={[styles.peripheralRow, isSelected && styles.selectedChip, isConnected && styles.connectedRow]}
                       testID={`printer-device-${sanitizeDeviceId(peripheral.id)}`}
                     >
+                      <SelectionCheckmark visible={isSelected} />
                       <Text style={styles.peripheralName}>{peripheral.name}</Text>
                       <Text style={styles.peripheralMeta}>{peripheral.id}</Text>
                       <Text style={styles.peripheralMeta}>RSSI {peripheral.rssi}</Text>

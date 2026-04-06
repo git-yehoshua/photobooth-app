@@ -1,4 +1,4 @@
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,13 +8,13 @@ import { colors } from './src/constants/colors';
 import './src/i18n';
 
 const navigationTheme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     background: colors.bgPrimary,
-    border: 'rgba(200,214,245,0.1)',
+    border: colors.borderSubtle,
     card: colors.bgCard,
-    notification: colors.accentPink,
+    notification: colors.accentGlow,
     primary: colors.accentGlow,
     text: colors.textPrimary,
   },
@@ -25,7 +25,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <NavigationContainer theme={navigationTheme}>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <RootNavigator />
         </NavigationContainer>
       </SafeAreaProvider>

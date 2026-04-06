@@ -10,7 +10,7 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
-import { getPrinterReadiness } from '../modules/print';
+import { getPrinterReadiness } from '../modules/print/printerReadiness';
 import { defaultOperatorSettings, settingsStore } from '../modules/settings/SettingsStore';
 import type { SupportedLanguage } from '../types';
 
@@ -55,37 +55,43 @@ export function AdminSettingsScreen({ navigation }: Props) {
   };
 
   return (
-    <ScreenFrame subtitle="Operator controls scaffold" title={t('adminSettings.title')}>
+    <ScreenFrame subtitle={t('adminSettings.subtitle')} title={t('adminSettings.title')}>
       <View style={styles.card}>
-        <Text style={styles.rowLabel}>Event</Text>
+        <Text style={styles.rowLabel}>{t('adminSettings.event')}</Text>
         <Text style={styles.rowValue}>{settings.eventName}</Text>
       </View>
 
       <Pressable onPress={cycleLanguage} style={styles.card}>
-        <Text style={styles.rowLabel}>Language</Text>
+        <Text style={styles.rowLabel}>{t('adminSettings.language')}</Text>
         <Text style={styles.rowValue}>{settings.defaultLanguage.toUpperCase()}</Text>
       </Pressable>
 
       <Pressable onPress={toggleFreeMode} style={styles.card}>
-        <Text style={styles.rowLabel}>Free mode</Text>
-        <Text style={styles.rowValue}>{settings.freeMode ? 'ON' : 'OFF'}</Text>
+        <Text style={styles.rowLabel}>{t('adminSettings.freeMode')}</Text>
+        <Text style={styles.rowValue}>{settings.freeMode ? t('adminSettings.on') : t('adminSettings.off')}</Text>
       </Pressable>
 
       <Pressable onPress={() => navigation.navigate('PinSettings')} style={styles.card} testID="admin-pin-settings-card">
-        <Text style={styles.rowLabel}>Admin PIN</Text>
-        <Text style={[styles.rowValue, isDefaultPin && styles.warningValue]}>{isDefaultPin ? 'Default (change it)' : 'Configured'}</Text>
+        <Text style={styles.rowLabel}>{t('adminSettings.pin')}</Text>
+        <Text style={[styles.rowValue, isDefaultPin && styles.warningValue]}>
+          {isDefaultPin ? t('adminSettings.pinDefault') : t('adminSettings.pinConfigured')}
+        </Text>
       </Pressable>
 
       <Pressable onPress={() => navigation.navigate('PrinterSetup')} style={styles.card} testID="admin-printer-status-card">
-        <Text style={styles.rowLabel}>Printer</Text>
+        <Text style={styles.rowLabel}>{t('adminSettings.printer')}</Text>
         <Text style={[styles.rowValue, printerReadiness.ready && styles.readyValue]}>{printerReadiness.statusLabel}</Text>
       </Pressable>
 
       <Text style={styles.helperText}>{printerReadiness.reason}</Text>
 
       <View style={styles.actions}>
-        <GhostButton label="Manage printer" onPress={() => navigation.navigate('PrinterSetup')} testID="admin-manage-printer-button" />
-        <GhostButton label="Reset defaults" onPress={resetDefaults} testID="admin-reset-defaults-button" />
+        <GhostButton
+          label={t('adminSettings.managePrinter')}
+          onPress={() => navigation.navigate('PrinterSetup')}
+          testID="admin-manage-printer-button"
+        />
+        <GhostButton label={t('adminSettings.resetDefaults')} onPress={resetDefaults} testID="admin-reset-defaults-button" />
         <PrimaryButton label={t('adminSettings.exit')} onPress={exitToWelcome} testID="admin-exit-button" />
       </View>
     </ScreenFrame>
@@ -95,7 +101,7 @@ export function AdminSettingsScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.14)',
+    borderColor: colors.borderSubtle,
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: 'row',

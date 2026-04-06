@@ -42,13 +42,17 @@ export function PhotoSelectScreen({ navigation }: Props) {
   };
 
   const canProceed = selectedPhotoIndices.length === requiredSelections;
+  const remainingCount = requiredSelections - selectedPhotoIndices.length;
   const helperText =
     selectedPhotoIndices.length === requiredSelections
-      ? 'Selection complete. Continue to finalize.'
-      : `Select ${requiredSelections - selectedPhotoIndices.length} more photo(s).`;
+      ? t('photoSelect.helperComplete')
+      : t('photoSelect.helperRemaining', { count: remainingCount });
 
   return (
-    <ScreenFrame subtitle={`Need ${requiredSelections} selected photos`} title={t('photoSelect.title')}>
+    <ScreenFrame
+      subtitle={t('photoSelect.subtitle', { count: requiredSelections })}
+      title={t('photoSelect.title')}
+    >
       <Text style={styles.caption}>{helperText}</Text>
       <View style={styles.grid}>
         {capturedPhotos.map((uri, index) => {
@@ -97,7 +101,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   photoCell: {
-    borderColor: 'rgba(200,214,245,0.2)',
+    borderColor: colors.borderSubtle,
     borderRadius: 12,
     borderWidth: 1,
     height: 92,

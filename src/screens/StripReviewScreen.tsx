@@ -1,5 +1,5 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
-import { useEffect } from 'react';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useMemo } from 'react';
 import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 
@@ -8,8 +8,9 @@ import { GhostButton } from '../components/GhostButton';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { colors } from '../constants/colors';
+import { LAYOUT_CONFIGS } from '../constants/layouts';
 import { spacing } from '../constants/spacing';
-import { getPrinterReadiness } from '../modules/print';
+import { getPrinterReadiness } from '../modules/print/printerReadiness';
 import { useSessionStore } from '../modules/session/sessionStore';
 import { settingsStore } from '../modules/settings/SettingsStore';
 
@@ -17,6 +18,7 @@ type Props = NativeStackScreenProps<GuestStackParamList, 'StripReview'>;
 
 export function StripReviewScreen({ navigation }: Props) {
   const { t } = useTranslation();
+  const { width } = useWindowDimensions();
   const quantity = useSessionStore((state) => state.quantity);
   const capturedPhotos = useSessionStore((state) => state.capturedPhotos);
   const selectedIndices = useSessionStore((state) => state.selectedPhotoIndices);
@@ -43,41 +45,47 @@ export function StripReviewScreen({ navigation }: Props) {
     parent?.navigate('AdminAccess', { redirectTo: 'PrinterSetup' });
   };
 
-  const selectedUris = selectedIndices
-    .map((index) => capturedPhotos[index])
-    .filter((value): value is string => Boolean(value));
+  const selectedUris = useMemo(
+    () =>
+      selectedIndices
+        .map((index) => capturedPhotos[index])
+        .filter((value): value is string => Boolean(value)),
+    [capturedPhotos, selectedIndices]
+  );
+  const isWide = width >= 900;
+  const layoutLabel = selectedLayout ? LAYOUT_CONFIGS[selectedLayout].label : '-';
 
   return (
-    <ScreenFrame subtitle={`${selectedUris.length} selected - ${quantity} copies`} title={t('review.title')}>
-      <View style={styles.summaryCard}>
-        <Text style={styles.summaryLine}>Layout: {selectedLayout ?? 'Not set'}</Text>
-        <Text style={styles.summaryLine}>Filter: {activeFilter}</Text>
-        <Text style={styles.summaryLine}>Ready copies: {quantity}</Text>
-      </View>
+    <ScreenFrame
+      maxWidth={isWide ? 760 : undefined}
+      subtitle={t('review.subtitle', { selected: selectedUris.length, copies: quantity })}
+      title={t('review.title')}
+    >
+      <View style={styles.contentBody}>
+        <View style={styles.summaryCard}>
+          <Text style={styles.summaryLine}>{t('review.summaryLayout', { layout: layoutLabel })}</Text>
+          <Text style={styles.summaryLine}>{t('review.summaryFilter', { filter: t(`filters.${activeFilter}`) })}</Text>
+          <Text style={styles.summaryLine}>{t('review.summaryCopies', { copies: quantity })}</Text>
+        </View>
 
-      <View style={styles.previewRow}>
-        {selectedUris.slice(0, 4).map((uri, index) => (
-          <Image key={`${uri}-${index}`} source={{ uri }} style={styles.previewImage} />
-        ))}
-      </View>
-
-      <Text style={styles.caption}>Confirm to print using the connected thermal BLE printer.</Text>
-      <View style={styles.readinessCard} testID="strip-review-printer-readiness-card">
-        <Text style={styles.readinessTitle}>Printer status: {printerReadiness.statusLabel}</Text>
-        <Text style={styles.readinessReason}>{printerReadiness.reason}</Text>
-        {!printerReadiness.ready ? (
-          <GhostButton
-            label="Configure printer"
-            onPress={openPrinterSetup}
-            testID="strip-review-configure-printer-button"
-          />
-        ) : null}
+        <Text style={styles.caption}>{t('review.caption')}</Text>
+        <View style={styles.readinessCard} testID="strip-review-printer-readiness-card">
+          <Text style={styles.readinessTitle}>{t('review.printerStatus', { status: printerReadiness.statusLabel })}</Text>
+          <Text style={styles.readinessReason}>{printerReadiness.reason}</Text>
+          {!printerReadiness.ready ? (
+            <GhostButton
+              label={t('review.configurePrinter')}
+              onPress={openPrinterSetup}
+              testID="strip-review-configure-printer-button"
+            />
+          ) : null}
+        </View>
       </View>
 
       <View style={styles.actionsRow}>
-        <GhostButton label="Edit" onPress={() => navigation.goBack()} testID="strip-review-edit-button" />
+        <GhostButton label={t('review.edit')} onPress={() => navigation.goBack()} testID="strip-review-edit-button" />
         <PrimaryButton
-          label={printerReadiness.ready ? 'Print now' : 'Fix printer setup'}
+          label={printerReadiness.ready ? t('review.printNow') : t('review.fixPrinter')}
           onPress={printerReadiness.ready ? proceedToPrint : openPrinterSetup}
           testID="strip-review-print-button"
         />
@@ -87,9 +95,12 @@ export function StripReviewScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  contentBody: {
+    gap: spacing.md,
+  },
   summaryCard: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.14)',
+    borderColor: colors.borderSubtle,
     borderRadius: 16,
     borderWidth: 1,
     gap: spacing.xs,
@@ -99,22 +110,13 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: 14,
   },
-  previewRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  previewImage: {
-    borderRadius: 10,
-    height: 88,
-    width: 72,
-  },
   caption: {
     color: colors.textMuted,
     fontSize: 14,
   },
   readinessCard: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.14)',
+    borderColor: colors.borderSubtle,
     borderRadius: 14,
     borderWidth: 1,
     gap: spacing.sm,

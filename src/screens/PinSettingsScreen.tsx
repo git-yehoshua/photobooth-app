@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 
 import type { AdminStackParamList } from '../app/navigationTypes';
 import { GhostButton } from '../components/GhostButton';
@@ -18,6 +19,7 @@ function isValidPin(pin: string): boolean {
 }
 
 export function PinSettingsScreen({ navigation }: Props) {
+  const { t } = useTranslation();
   const [currentPin, setCurrentPin] = useState('');
   const [newPin, setNewPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
@@ -31,12 +33,12 @@ export function PinSettingsScreen({ navigation }: Props) {
 
     setStatus('');
     if (!isValidPin(newPin)) {
-      setStatus('New PIN must be 4 to 8 digits.');
+      setStatus(t('pinSettings.invalidLength'));
       return;
     }
 
     if (newPin !== confirmPin) {
-      setStatus('New PIN and confirmation do not match.');
+      setStatus(t('pinSettings.mismatch'));
       return;
     }
 
@@ -45,7 +47,7 @@ export function PinSettingsScreen({ navigation }: Props) {
       const settings = settingsStore.getSettings();
       const currentPinValid = await verifyPin(currentPin, settings.pinHash);
       if (!currentPinValid) {
-        setStatus('Current PIN is incorrect.');
+        setStatus(t('pinSettings.currentIncorrect'));
         return;
       }
 
@@ -54,21 +56,21 @@ export function PinSettingsScreen({ navigation }: Props) {
       setCurrentPin('');
       setNewPin('');
       setConfirmPin('');
-      setStatus('Admin PIN updated.');
+      setStatus(t('pinSettings.updated'));
     } finally {
       setIsSaving(false);
     }
   };
 
   return (
-    <ScreenFrame subtitle="Protect operator settings access" title="PIN settings">
+    <ScreenFrame subtitle={t('pinSettings.subtitle')} title={t('pinSettings.title')}>
       <View style={styles.card}>
-        <Text style={styles.label}>Current PIN</Text>
+        <Text style={styles.label}>{t('pinSettings.currentLabel')}</Text>
         <TextInput
           keyboardType="number-pad"
           maxLength={8}
           onChangeText={setCurrentPin}
-          placeholder="Enter current PIN"
+          placeholder={t('pinSettings.currentPlaceholder')}
           placeholderTextColor={colors.textMuted}
           secureTextEntry
           style={styles.input}
@@ -76,12 +78,12 @@ export function PinSettingsScreen({ navigation }: Props) {
           value={currentPin}
         />
 
-        <Text style={styles.label}>New PIN</Text>
+        <Text style={styles.label}>{t('pinSettings.newLabel')}</Text>
         <TextInput
           keyboardType="number-pad"
           maxLength={8}
           onChangeText={setNewPin}
-          placeholder="4 to 8 digits"
+          placeholder={t('pinSettings.newPlaceholder')}
           placeholderTextColor={colors.textMuted}
           secureTextEntry
           style={styles.input}
@@ -89,12 +91,12 @@ export function PinSettingsScreen({ navigation }: Props) {
           value={newPin}
         />
 
-        <Text style={styles.label}>Confirm new PIN</Text>
+        <Text style={styles.label}>{t('pinSettings.confirmLabel')}</Text>
         <TextInput
           keyboardType="number-pad"
           maxLength={8}
           onChangeText={setConfirmPin}
-          placeholder="Repeat new PIN"
+          placeholder={t('pinSettings.confirmPlaceholder')}
           placeholderTextColor={colors.textMuted}
           secureTextEntry
           style={styles.input}
@@ -104,14 +106,14 @@ export function PinSettingsScreen({ navigation }: Props) {
       </View>
 
       {status ? (
-        <Text style={[styles.status, status.includes('updated') ? styles.successStatus : styles.errorStatus]}>{status}</Text>
+        <Text style={[styles.status, status === t('pinSettings.updated') ? styles.successStatus : styles.errorStatus]}>{status}</Text>
       ) : null}
 
       <View style={styles.actions}>
-        <GhostButton label="Back" onPress={() => navigation.goBack()} testID="pin-settings-back-button" />
+        <GhostButton label={t('common.back')} onPress={() => navigation.goBack()} testID="pin-settings-back-button" />
         <PrimaryButton
           disabled={isSaving || !currentPin || !newPin || !confirmPin}
-          label={isSaving ? 'Saving...' : 'Update PIN'}
+          label={isSaving ? t('pinSettings.saving') : t('pinSettings.update')}
           onPress={() => void savePin()}
           testID="pin-settings-save-button"
         />
@@ -123,7 +125,7 @@ export function PinSettingsScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.16)',
+    borderColor: colors.borderSubtle,
     borderRadius: 16,
     borderWidth: 1,
     gap: spacing.sm,
@@ -136,7 +138,7 @@ const styles = StyleSheet.create({
   },
   input: {
     backgroundColor: colors.bgPrimary,
-    borderColor: 'rgba(200,214,245,0.22)',
+    borderColor: colors.borderSubtle,
     borderRadius: 12,
     borderWidth: 1,
     color: colors.textPrimary,

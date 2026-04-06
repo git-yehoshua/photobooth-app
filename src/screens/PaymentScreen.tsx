@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import type { GuestStackParamList } from '../app/navigationTypes';
 import { GhostButton } from '../components/GhostButton';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenFrame } from '../components/ScreenFrame';
+import { SelectionCheckmark } from '../components/SelectionCheckmark';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
 import { useSessionStore } from '../modules/session/sessionStore';
@@ -14,13 +15,6 @@ import { settingsStore } from '../modules/settings/SettingsStore';
 import type { PaymentMethod } from '../types';
 
 type Props = NativeStackScreenProps<GuestStackParamList, 'Payment'>;
-
-const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  cash: 'Cash',
-  gcash: 'GCash',
-  maya: 'Maya',
-  appleGooglePay: 'Apple/Google Pay',
-};
 
 export function PaymentScreen({ navigation }: Props) {
   const { t } = useTranslation();
@@ -41,6 +35,15 @@ export function PaymentScreen({ navigation }: Props) {
     (method) => settings.paymentMethods[method]
   );
   const total = (quantity * settings.pricePerCopy) / 100;
+  const paymentMethodLabels = useMemo<Record<PaymentMethod, string>>(
+    () => ({
+      cash: t('payment.methods.cash'),
+      gcash: t('payment.methods.gcash'),
+      maya: t('payment.methods.maya'),
+      appleGooglePay: t('payment.methods.appleGooglePay'),
+    }),
+    [t]
+  );
 
   const confirmPayment = () => {
     if (!paymentMethod) {
@@ -53,7 +56,7 @@ export function PaymentScreen({ navigation }: Props) {
   return (
     <ScreenFrame setupStep={3} title={t('payment.title')}>
       <View style={styles.summaryCard}>
-        <Text style={styles.summaryLabel}>Total</Text>
+        <Text style={styles.summaryLabel}>{t('payment.totalLabel')}</Text>
         <Text style={styles.summaryValue}>PHP {total.toFixed(2)}</Text>
       </View>
 
@@ -67,7 +70,8 @@ export function PaymentScreen({ navigation }: Props) {
               testID={`payment-method-${method}`}
               style={[styles.methodRow, selected && styles.selectedMethodRow]}
             >
-              <Text style={styles.methodLabel}>{PAYMENT_METHOD_LABELS[method]}</Text>
+              <SelectionCheckmark visible={selected} />
+              <Text style={styles.methodLabel}>{paymentMethodLabels[method]}</Text>
             </Pressable>
           );
         })}
@@ -89,7 +93,7 @@ export function PaymentScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   summaryCard: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.14)',
+    borderColor: colors.borderSubtle,
     borderRadius: 16,
     borderWidth: 1,
     padding: spacing.lg,
@@ -110,7 +114,7 @@ const styles = StyleSheet.create({
   },
   methodRow: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.2)',
+    borderColor: colors.borderSubtle,
     borderRadius: 14,
     borderWidth: 1,
     minHeight: 56,

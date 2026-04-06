@@ -32,17 +32,12 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     backgroundColor: colors.accentPink,
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: 'rgba(15,23,42,0.1)',
     borderRadius: 14,
     borderWidth: 1,
-    elevation: 2,
     justifyContent: 'center',
     minHeight: 56,
     paddingHorizontal: spacing.lg,
-    shadowColor: colors.accentPink,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.22,
-    shadowRadius: 12,
     width: '100%',
   },
   disabledButton: {
@@ -53,7 +48,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.98 }],
   },
   label: {
-    color: colors.bgPrimary,
+    color: '#F8FAFC',
     fontSize: 17,
     fontWeight: '600',
   },

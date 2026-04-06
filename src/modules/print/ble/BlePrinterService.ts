@@ -1,4 +1,4 @@
-import { PermissionsAndroid, Platform } from 'react-native';
+import { NativeModules, PermissionsAndroid, Platform } from 'react-native';
 import type { Characteristic, Peripheral } from 'react-native-ble-manager';
 
 import { writeChunksWithRetry } from './chunkWrite';
@@ -87,7 +87,28 @@ function normalizePeripheral(peripheral: Peripheral): BlePeripheralSummary {
   };
 }
 
+function isExpoGoRuntime(): boolean {
+  const constants = (
+    NativeModules as {
+      NativeUnimoduleProxy?: {
+        modulesConstants?: {
+          ExponentConstants?: {
+            appOwnership?: string;
+            executionEnvironment?: string;
+          };
+        };
+      };
+    }
+  ).NativeUnimoduleProxy?.modulesConstants?.ExponentConstants;
+
+  return constants?.appOwnership === 'expo' || constants?.executionEnvironment === 'storeClient';
+}
+
 function resolveBleManager(): BleManagerInstance | null {
+  if (Platform.OS === 'web' || isExpoGoRuntime()) {
+    return null;
+  }
+
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const module = require('react-native-ble-manager') as { default?: BleManagerInstance };

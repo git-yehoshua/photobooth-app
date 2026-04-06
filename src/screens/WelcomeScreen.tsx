@@ -8,7 +8,7 @@ import { GhostButton } from '../components/GhostButton';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
-import { getPrinterReadiness } from '../modules/print';
+import { getPrinterReadiness } from '../modules/print/printerReadiness';
 import { useSessionStore } from '../modules/session/sessionStore';
 import { settingsStore } from '../modules/settings/SettingsStore';
 import type { GuestStackParamList, RootStackParamList } from '../app/navigationTypes';
@@ -75,18 +75,18 @@ export function WelcomeScreen({ navigation }: Props) {
           <Text style={styles.subtitle}>{t('welcome.subtitle')}</Text>
           <View style={styles.printerCard}>
             <View style={styles.printerRow}>
-              <Text style={styles.printerLabel}>Printer</Text>
+              <Text style={styles.printerLabel}>{t('welcome.printerLabel')}</Text>
               <Text style={[styles.printerStatus, printerReadiness.ready && styles.printerStatusReady]}>
                 {printerReadiness.statusLabel}
               </Text>
             </View>
             <Text style={styles.printerHint}>
-              {printerReadiness.ready ? 'Ready for print sessions.' : 'Setup recommended before printing.'}
+              {printerReadiness.ready ? t('welcome.printerReady') : t('welcome.printerSetupRecommended')}
             </Text>
             {!printerReadiness.ready ? <Text style={styles.printerReason}>{printerReadiness.reason}</Text> : null}
             {!printerReadiness.ready ? (
               <GhostButton
-                label="Open printer setup"
+                label={t('welcome.openPrinterSetup')}
                 onPress={openPrinterSetup}
                 testID="welcome-configure-printer-button"
               />
@@ -120,7 +120,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   adminButton: {
-    borderColor: 'rgba(200,214,245,0.3)',
+    backgroundColor: colors.bgCard,
+    borderColor: colors.borderSubtle,
     borderRadius: 999,
     borderWidth: 1,
     minHeight: 44,
@@ -133,7 +134,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   languageButton: {
-    borderColor: 'rgba(200,214,245,0.3)',
+    backgroundColor: colors.bgCard,
+    borderColor: colors.borderSubtle,
     borderRadius: 999,
     borderWidth: 1,
     minHeight: 44,
@@ -153,7 +155,7 @@ const styles = StyleSheet.create({
   },
   printerCard: {
     backgroundColor: colors.bgCard,
-    borderColor: 'rgba(200,214,245,0.2)',
+    borderColor: colors.borderSubtle,
     borderRadius: 14,
     borderWidth: 1,
     gap: spacing.sm,

@@ -1,32 +1,22 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import type { GuestStackParamList } from './navigationTypes';
-import { CameraScreen } from '../screens/CameraScreen';
-import { FilterFinalizeScreen } from '../screens/FilterFinalizeScreen';
-import { LayoutSelectScreen } from '../screens/LayoutSelectScreen';
-import { PaymentScreen } from '../screens/PaymentScreen';
-import { PhotoSelectScreen } from '../screens/PhotoSelectScreen';
-import { PrintingScreen } from '../screens/PrintingScreen';
-import { QuantityScreen } from '../screens/QuantityScreen';
-import { ShareScreen } from '../screens/ShareScreen';
-import { StripReviewScreen } from '../screens/StripReviewScreen';
-import { WelcomeScreen } from '../screens/WelcomeScreen';
 
 const Stack = createNativeStackNavigator<GuestStackParamList>();
 
 export function GuestStack() {
   return (
     <Stack.Navigator initialRouteName="Welcome" screenOptions={{ headerShown: false }}>
-      <Stack.Screen component={WelcomeScreen} name="Welcome" />
-      <Stack.Screen component={LayoutSelectScreen} name="LayoutSelect" />
-      <Stack.Screen component={QuantityScreen} name="Quantity" />
-      <Stack.Screen component={PaymentScreen} name="Payment" />
-      <Stack.Screen component={CameraScreen} name="Camera" />
-      <Stack.Screen component={PhotoSelectScreen} name="PhotoSelect" />
-      <Stack.Screen component={FilterFinalizeScreen} name="FilterFinalize" />
-      <Stack.Screen component={StripReviewScreen} name="StripReview" />
-      <Stack.Screen component={PrintingScreen} name="Printing" />
-      <Stack.Screen component={ShareScreen} name="Share" />
+      <Stack.Screen getComponent={() => require('../screens/WelcomeScreen').WelcomeScreen} name="Welcome" />
+      <Stack.Screen getComponent={() => require('../screens/LayoutSelectScreen').LayoutSelectScreen} name="LayoutSelect" />
+      <Stack.Screen getComponent={() => require('../screens/QuantityScreen').QuantityScreen} name="Quantity" />
+      <Stack.Screen getComponent={() => require('../screens/PaymentScreen').PaymentScreen} name="Payment" />
+      <Stack.Screen getComponent={() => require('../screens/CameraScreen').CameraScreen} name="Camera" />
+      <Stack.Screen getComponent={() => require('../screens/PhotoSelectScreen').PhotoSelectScreen} name="PhotoSelect" />
+      <Stack.Screen getComponent={() => require('../screens/FilterFinalizeScreen').FilterFinalizeScreen} name="FilterFinalize" />
+      <Stack.Screen getComponent={() => require('../screens/PrintingScreen').PrintingScreen} name="Printing" />
+      <Stack.Screen getComponent={() => require('../screens/ShareScreen').ShareScreen} name="Share" />
     </Stack.Navigator>
   );
 }

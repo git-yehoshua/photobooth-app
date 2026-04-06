@@ -10,15 +10,15 @@ export function FrostedCard({ children }: PropsWithChildren) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'rgba(19,21,43,0.85)',
-    borderColor: 'rgba(200,214,245,0.12)',
+    backgroundColor: colors.bgCard,
+    borderColor: colors.borderSubtle,
     borderRadius: 20,
     borderWidth: 1,
     gap: spacing.md,
     padding: spacing.lg,
-    shadowColor: colors.accentGlow,
-    shadowOpacity: 0.15,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 0 },
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
   },
 });

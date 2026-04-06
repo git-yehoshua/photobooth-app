@@ -1,3 +1,5 @@
+import { NativeModules, Platform } from 'react-native';
+
 import type { OperatorSettings } from '../../types/settings.types';
 
 const SETTINGS_KEY = 'operatorSettings';
@@ -24,7 +26,28 @@ class InMemoryStorage implements KeyValueStorage {
   }
 }
 
+function isExpoGoRuntime(): boolean {
+  const constants = (
+    NativeModules as {
+      NativeUnimoduleProxy?: {
+        modulesConstants?: {
+          ExponentConstants?: {
+            appOwnership?: string;
+            executionEnvironment?: string;
+          };
+        };
+      };
+    }
+  ).NativeUnimoduleProxy?.modulesConstants?.ExponentConstants;
+
+  return constants?.appOwnership === 'expo' || constants?.executionEnvironment === 'storeClient';
+}
+
 function resolveStorage(): KeyValueStorage {
+  if (Platform.OS === 'web' || isExpoGoRuntime()) {
+    return new InMemoryStorage();
+  }
+
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { MMKV } = require('react-native-mmkv') as {
