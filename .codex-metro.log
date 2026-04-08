@@ -1,0 +1,123 @@
+The /android project does not contain any URI schemes. Expo CLI will not be able to use links to launch the project. You can configure a custom URI scheme using the --scheme option.
+Starting project at C:\pb
+Using src/app as the root directory for Expo Router.
+Starting Metro Bundler
+warning: Bundler cache is empty, rebuilding (this may take a minute)
+Waiting on http://localhost:8081
+Logs for your project will appear below.
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓░░░░░░░░░░░░░░ 12.9% (33/92)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓░░░░░░░░░░░░ 30.6% (179/334)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓░░░░░░░░░ 47.8% (463/670)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓▓▓░░░░░░░ 57.0% (616/841)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 70.0% (773/924)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 73.4% ( 967/1129)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 82.0% (1072/1184)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 91.0% (1219/1287)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (1456/1457)
+Android Bundled 33809ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts (1457 modules)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\PrintManager.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 416ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\PrintManager.ts (17 modules)
+Android Bundled 1359ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\adapters\ClassicThermalAdapter.ts (668 modules)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 54ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts (1 module)
+Android Bundled 625ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\node_modules\expo-file-system\legacy.ts (616 modules)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 428ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts (1 module)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 105ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts (1 module)
+Android Bundled 266ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\node_modules\expo-file-system\legacy.ts (1 module)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\PrintManager.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 85ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\PrintManager.ts (1 module)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\adapters\ClassicThermalAdapter.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 237ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\adapters\ClassicThermalAdapter.ts (1 module)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 1147ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts (1 module)
+Unable to resolve "./compose" from "..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\escpos.ts"
+[0m [90m 1 |[39m [36mimport[39m type { [33mFilterPreset[39m[33m,[39m [33mLayoutType[39m[33m,[39m [33mPaperWidthMM[39m } [36mfrom[39m [32m'../../../types'[39m[33m;[39m
+[31m[1m>[22m[39m[90m 2 |[39m [36mimport[39m { composeThermalStripBitmap } [36mfrom[39m [32m'./compose'[39m[33m;[39m
+ [90m   |[39m                                            [31m[1m^[22m[39m
+ [90m 3 |[39m [36mimport[39m { floydSteinbergDither[33m,[39m thresholdBitmap } [36mfrom[39m [32m'./dither'[39m[33m;[39m
+ [90m 4 |[39m [36mimport[39m { concatRasterCommands[33m,[39m encodeEscPosRaster } [36mfrom[39m [32m'./raster'[39m[33m;[39m
+ [90m 5 |[39m[0m
+
+Import stack:
+
+ src\modules\print\thermal\escpos.ts
+ | import "./compose"
+
+ src\screens\PrinterSetupScreen.tsx
+ | import "../modules/print/thermal/escpos"
+
+ src\app\AdminStack.tsx
+ | import "../screens/PrinterSetupScreen"
+
+ src\app\RootNavigator.tsx
+ | import "./AdminStack"
+
+ App.tsx
+ | import "./src/app/RootNavigator"
+
+ index.ts
+ | import "./App"
+
+ 
+ | import "./index"
+
+ ERROR  [Error: UnableToResolveError Unable to resolve module ./compose from c:\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\escpos.ts: 
+
+None of these files exist:
+  * src\modules\print\thermal\compose(.android.ts|.native.ts|.ts|.android.tsx|.native.tsx|.tsx|.android.mjs|.native.mjs|.mjs|.android.js|.native.js|.js|.android.jsx|.native.jsx|.jsx|.android.json|.native.json|.json|.android.cjs|.native.cjs|.cjs|.android.scss|.native.scss|.scss|.android.sass|.native.sass|.sass|.android.css|.native.css|.css)
+  * src\modules\print\thermal\compose
+[0m [90m 1 |[39m [36mimport[39m type { [33mFilterPreset[39m[33m,[39m [33mLayoutType[39m[33m,[39m [33mPaperWidthMM[39m } [36mfrom[39m [32m'../../../types'[39m[33m;[39m
+[31m[1m>[22m[39m[90m 2 |[39m [36mimport[39m { composeThermalStripBitmap } [36mfrom[39m [32m'./compose'[39m[33m;[39m
+ [90m   |[39m                                            [31m[1m^[22m[39m
+ [90m 3 |[39m [36mimport[39m { floydSteinbergDither[33m,[39m thresholdBitmap } [36mfrom[39m [32m'./dither'[39m[33m;[39m
+ [90m 4 |[39m [36mimport[39m { concatRasterCommands[33m,[39m encodeEscPosRaster } [36mfrom[39m [32m'./raster'[39m[33m;[39m
+ [90m 5 |[39m[0m]
+Unable to resolve "../modules/print/thermal/escpos" from "..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\screens\PrinterSetupScreen.tsx"
+[0m [90m 26 |[39m   classicPrinterService[33m,[39m
+ [90m 27 |[39m } [36mfrom[39m [32m'../modules/print/classic/ClassicPrinterService'[39m[33m;[39m
+[31m[1m>[22m[39m[90m 28 |[39m [36mimport[39m { buildEscPosTestPrintPayload } [36mfrom[39m [32m'../modules/print/thermal/escpos'[39m[33m;[39m
+ [90m    |[39m                                              [31m[1m^[22m[39m
+ [90m 29 |[39m [36mimport[39m { settingsStore } [36mfrom[39m [32m'../modules/settings/SettingsStore'[39m[33m;[39m
+ [90m 30 |[39m [36mimport[39m type { [33mPaperWidthMM[39m[33m,[39m [33mPrinterConfig[39m[33m,[39m [33mPrinterTransportType[39m } [36mfrom[39m [32m'../types'[39m[33m;[39m
+ [90m 31 |[39m[0m
+
+Import stack:
+
+ src\screens\PrinterSetupScreen.tsx
+ | import "../modules/print/thermal/escpos"
+
+ src\app\AdminStack.tsx
+ | import "../screens/PrinterSetupScreen"
+
+ src\app\RootNavigator.tsx
+ | import "./AdminStack"
+
+ App.tsx
+ | import "./src/app/RootNavigator"
+
+ index.ts
+ | import "./App"
+
+ 
+ | import "./index"
+
+ ERROR  [Error: UnableToResolveError Unable to resolve module ../modules/print/thermal/escpos from c:\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\screens\PrinterSetupScreen.tsx: 
+
+None of these files exist:
+  * src\modules\print\thermal\escpos(.android.ts|.native.ts|.ts|.android.tsx|.native.tsx|.tsx|.android.mjs|.native.mjs|.mjs|.android.js|.native.js|.js|.android.jsx|.native.jsx|.jsx|.android.json|.native.json|.json|.android.cjs|.native.cjs|.cjs|.android.scss|.native.scss|.scss|.android.sass|.native.sass|.sass|.android.css|.native.css|.css)
+  * src\modules\print\thermal\escpos
+[0m [90m 26 |[39m   classicPrinterService[33m,[39m
+ [90m 27 |[39m } [36mfrom[39m [32m'../modules/print/classic/ClassicPrinterService'[39m[33m;[39m
+[31m[1m>[22m[39m[90m 28 |[39m [36mimport[39m { buildEscPosTestPrintPayload } [36mfrom[39m [32m'../modules/print/thermal/escpos'[39m[33m;[39m
+ [90m    |[39m                                              [31m[1m^[22m[39m
+ [90m 29 |[39m [36mimport[39m { settingsStore } [36mfrom[39m [32m'../modules/settings/SettingsStore'[39m[33m;[39m
+ [90m 30 |[39m [36mimport[39m type { [33mPaperWidthMM[39m[33m,[39m [33mPrinterConfig[39m[33m,[39m [33mPrinterTransportType[39m } [36mfrom[39m [32m'../types'[39m[33m;[39m
+ [90m 31 |[39m[0m]
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 3668ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts (1 module)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 54ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\node_modules\expo-file-system\legacy.ts (1 module)
+ ERROR  [Error: Requiring unknown module "1462". If you are sure the module exists, try restarting Metro. You may also want to run `yarn` or `npm install`.]

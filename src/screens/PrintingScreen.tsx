@@ -9,6 +9,7 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
+import { settingsStore } from '../modules/settings/SettingsStore';
 import { useSessionStore } from '../modules/session/sessionStore';
 
 type Props = NativeStackScreenProps<GuestStackParamList, 'Printing'>;
@@ -34,10 +35,13 @@ export function PrintingScreen({ navigation }: Props) {
   const selectedLayout = useSessionStore((state) => state.selectedLayout);
   const capturedPhotos = useSessionStore((state) => state.capturedPhotos);
   const selectedPhotoIndices = useSessionStore((state) => state.selectedPhotoIndices);
+  const activeFilter = useSessionStore((state) => state.activeFilter);
+  const thermalTone = useSessionStore((state) => state.thermalTone);
+  const activeFrame = useSessionStore((state) => state.activeFrame);
   const actions = useSessionStore((state) => state.actions);
   const sessionId = useSessionStore((state) => state.sessionId);
 
-  const [statusMessage, setStatusMessage] = useState(t('printing.preparing'));
+  const [statusMessage, setStatusMessage] = useState(t('printing.renderingStrip'));
   const [isPrinting, setIsPrinting] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [activeCopy, setActiveCopy] = useState<number>(0);
@@ -55,12 +59,22 @@ export function PrintingScreen({ navigation }: Props) {
   );
 
   const ensureThermalAdapterReady = useCallback(async () => {
-    const [{ BleThermalAdapter }, { printManager }] = await Promise.all([
-      import('../modules/print/adapters/BleThermalAdapter'),
-      import('../modules/print/PrintManager'),
-    ]);
-    printManager.registerAdapter(new BleThermalAdapter());
-    return printManager;
+    const printerConfig = settingsStore.getSettings().printerConfig;
+    const { printManager } = await import('../modules/print/PrintManager');
+
+    if (printerConfig.transport === 'classic') {
+      const { ClassicThermalAdapter } = await import('../modules/print/adapters/ClassicThermalAdapter');
+      printManager.registerAdapter(new ClassicThermalAdapter());
+      return printManager;
+    }
+
+    if (printerConfig.transport === 'ble') {
+      const { BleThermalAdapter } = await import('../modules/print/adapters/BleThermalAdapter');
+      printManager.registerAdapter(new BleThermalAdapter());
+      return printManager;
+    }
+
+    throw new Error(`Printer transport "${printerConfig.transport}" is not supported for thermal print yet.`);
   }, []);
 
   const skipToShare = useCallback(() => {
@@ -88,22 +102,25 @@ export function PrintingScreen({ navigation }: Props) {
       let workingCopy = startFromCopy;
 
       try {
+        const activeTone = thermalTone === 'bw' ? t('finalize.tones.bw') : t('finalize.tones.grayscale');
+        setStatusMessage(`${t('printing.renderingStrip')} (${activeTone})`);
+        const printManager = await ensureThermalAdapterReady();
+        const prepared = await printManager.prepare({
+          id: `print-${sessionId ?? Date.now()}-prepared`,
+          mode: 'thermal',
+          copies: 1,
+          layout: selectedLayout,
+          sourceUris: selectedPhotoUris,
+          filterPreset: activeFilter,
+          thermalTone,
+          framePreset: activeFrame,
+        });
+
         for (let copyIndex = startFromCopy; copyIndex <= totalCopies; copyIndex += 1) {
           workingCopy = copyIndex;
           setActiveCopy(copyIndex);
-          const activeTone = useSessionStore.getState().activeFilter === 'bw' ? t('finalize.tones.bw') : t('finalize.tones.grayscale');
-          setStatusMessage(`${t('printing.copyProgress', { current: copyIndex, total: totalCopies })} · ${activeTone}`);
-          const printManager = await ensureThermalAdapterReady();
-
-          await printManager.print({
-            id: `print-${sessionId ?? Date.now()}-${copyIndex}`,
-            mode: 'thermal',
-            copies: 1,
-            layout: selectedLayout,
-            sourceUris: selectedPhotoUris,
-            filterPreset: useSessionStore.getState().activeFilter,
-          });
-
+          setStatusMessage(t('printing.sendingCopyProgress', { current: copyIndex, total: totalCopies }));
+          await printManager.printPrepared(prepared);
           setCompletedCopies(copyIndex);
         }
 
@@ -125,7 +142,7 @@ export function PrintingScreen({ navigation }: Props) {
         setIsPrinting(false);
       }
     },
-    [actions, ensureThermalAdapterReady, navigation, selectedLayout, selectedPhotoUris, sessionId, t, totalCopies]
+    [actions, activeFilter, activeFrame, ensureThermalAdapterReady, navigation, selectedLayout, selectedPhotoUris, sessionId, t, thermalTone, totalCopies]
   );
 
   useEffect(() => {

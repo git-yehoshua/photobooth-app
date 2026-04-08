@@ -18,7 +18,8 @@ export class BleThermalAdapter implements PrintAdapter {
   readonly mode = 'thermal' as const;
 
   async prepare(job: PrintJob): Promise<PreparedPrintJob> {
-    const printerConfig = settingsStore.getSettings().printerConfig;
+    const settings = settingsStore.getSettings();
+    const printerConfig = settings.printerConfig;
     if (job.sourceUris.length === 0) {
       throw new BleThermalAdapterConfigError('No photo sources available for thermal print.');
     }
@@ -32,6 +33,13 @@ export class BleThermalAdapter implements PrintAdapter {
         layout: job.layout,
         paperWidthMM: printerConfig.paperWidthMM,
         filterPreset: job.filterPreset,
+        thermalTone: job.thermalTone,
+        framePreset: job.framePreset,
+        eventName: settings.eventName,
+        showDateOnStrip: settings.showDateOnStrip,
+        showEventNameOnStrip: settings.showEventNameOnStrip,
+        printQuality: settings.printQuality,
+        layoutScalePercent: printerConfig.layoutScalePercent,
       }),
     };
   }

@@ -10,6 +10,8 @@ export type FilterPreset =
   | 'film'
   | 'glow';
 
+export type ThermalTone = 'grayscale' | 'bw';
+
 export type FramePreset =
   | 'none'
   | 'white'

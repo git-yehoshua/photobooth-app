@@ -11,6 +11,7 @@ import { SelectionCheckmark } from '../components/SelectionCheckmark';
 import { StripLayoutPreview } from '../components/StripLayoutPreview';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
+import { buildStripBrandingLines } from '../modules/print/stripBranding';
 import { useSessionStore } from '../modules/session/sessionStore';
 import { settingsStore } from '../modules/settings/SettingsStore';
 
@@ -21,12 +22,19 @@ export function QuantityScreen({ navigation }: Props) {
   const { width } = useWindowDimensions();
   const quantity = useSessionStore((state) => state.quantity);
   const selectedLayout = useSessionStore((state) => state.selectedLayout);
+  const activeFrame = useSessionStore((state) => state.activeFrame);
   const requiredSelections = useSessionStore((state) => state.requiredSelections);
   const actions = useSessionStore((state) => state.actions);
-  const perCopy = settingsStore.getSettings().pricePerCopy / 100;
+  const settings = settingsStore.getSettings();
+  const perCopy = settings.pricePerCopy / 100;
   const total = perCopy * quantity;
   const isCompact = width < 390;
   const isWide = width >= 920;
+  const brandingLines = buildStripBrandingLines({
+    eventName: settings.eventName,
+    showDateOnStrip: settings.showDateOnStrip,
+    showEventNameOnStrip: settings.showEventNameOnStrip,
+  });
 
   useEffect(() => {
     actions.transitionTo('QUANTITY_SELECT');
@@ -75,7 +83,12 @@ export function QuantityScreen({ navigation }: Props) {
         <View style={styles.previewPane}>
           <View style={styles.previewCard}>
             <Text style={styles.previewLabel}>{t('quantity.previewLabel')}</Text>
-            <StripLayoutPreview layout={selectedLayout ?? 'classic'} size={isWide ? 'lg' : 'md'} />
+            <StripLayoutPreview
+              brandingLines={brandingLines}
+              framePreset={activeFrame}
+              layout={selectedLayout ?? 'classic'}
+              size={isWide ? 'lg' : 'md'}
+            />
           </View>
         </View>
       </View>

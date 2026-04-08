@@ -1,4 +1,4 @@
-import type { FilterPreset, FramePreset, LayoutType } from './pipeline.types';
+import type { FilterPreset, FramePreset, LayoutType, ThermalTone } from './pipeline.types';
 import type { PaymentMethod } from './payment.types';
 
 export type SessionState =
@@ -28,6 +28,7 @@ export interface SessionData {
   requiredSelections: number;
   selectedPhotoIndices: number[];
   activeFilter: FilterPreset;
+  thermalTone: ThermalTone;
   activeFrame: FramePreset;
   beautyModeEnabled: boolean;
   customMessage: string;
@@ -47,6 +48,7 @@ export interface SessionActions {
   replaceLastCapturedPhoto: (uri: string) => void;
   setSelectedPhotos: (indices: number[]) => void;
   setFilter: (filter: FilterPreset) => void;
+  setThermalTone: (tone: ThermalTone) => void;
   setFrame: (frame: FramePreset) => void;
   setBeautyMode: (enabled: boolean) => void;
   setCustomMessage: (message: string) => void;

@@ -1,6 +1,6 @@
-import type { FilterPreset, LayoutType } from './pipeline.types';
+import type { FilterPreset, FramePreset, LayoutType, ThermalTone } from './pipeline.types';
 
-export type PrinterTransportType = 'ble' | 'wifi' | 'usb';
+export type PrinterTransportType = 'classic' | 'ble' | 'wifi' | 'usb';
 export type PaperWidthMM = 57 | 80;
 export type PrintMode = 'thermal' | 'photo';
 
@@ -9,6 +9,9 @@ export interface PrinterConfig {
   address: string;
   port?: number;
   paperWidthMM: PaperWidthMM;
+  layoutScalePercent?: number;
+  classicUuid?: string;
+  classicChannel?: number;
   bleServiceUUID?: string;
   bleCharacteristicUUID?: string;
   bleWriteType?: 'auto' | 'withoutResponse' | 'withResponse';
@@ -29,6 +32,8 @@ export interface PrintJob {
   layout: LayoutType;
   sourceUris: string[];
   filterPreset?: FilterPreset;
+  thermalTone?: ThermalTone;
+  framePreset?: FramePreset;
 }
 
 export interface PreparedPrintJob {

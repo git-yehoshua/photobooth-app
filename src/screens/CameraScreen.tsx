@@ -10,6 +10,7 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenFrame } from '../components/ScreenFrame';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
+import { chooseBalancedPictureSize } from '../modules/camera/pictureSize';
 import { useSessionStore } from '../modules/session/sessionStore';
 import { settingsStore } from '../modules/settings/SettingsStore';
 
@@ -35,8 +36,10 @@ export function CameraScreen({ navigation }: Props) {
   const [isAutoCaptureRunning, setIsAutoCaptureRunning] = useState(false);
   const [countdownValue, setCountdownValue] = useState<number | null>(null);
   const [countdownLabel, setCountdownLabel] = useState<string>('');
+  const [pictureSize, setPictureSize] = useState<string | undefined>(undefined);
   const cameraRef = useRef<CameraView>(null);
   const cancelAutoCaptureRef = useRef(false);
+  const didResolvePictureSizeRef = useRef(false);
 
   const shotCounter = useMemo(
     () => t('camera.shotCounter', { current: capturedCount, total: requiredShots }),
@@ -52,6 +55,29 @@ export function CameraScreen({ navigation }: Props) {
       cancelAutoCaptureRef.current = true;
     };
   }, []);
+
+  useEffect(() => {
+    didResolvePictureSizeRef.current = false;
+    setPictureSize(undefined);
+  }, [facing]);
+
+  const handleCameraReady = async () => {
+    if (didResolvePictureSizeRef.current || !cameraRef.current) {
+      return;
+    }
+
+    didResolvePictureSizeRef.current = true;
+
+    try {
+      const sizes = await cameraRef.current.getAvailablePictureSizesAsync();
+      const preferredSize = chooseBalancedPictureSize(sizes);
+      if (preferredSize) {
+        setPictureSize(preferredSize);
+      }
+    } catch {
+      // Keep Expo Camera's default picture size when the device doesn't expose size info.
+    }
+  };
 
   const captureShot = async (replaceLast = false) => {
     if (isCapturing || !cameraRef.current) {
@@ -190,6 +216,8 @@ export function CameraScreen({ navigation }: Props) {
         <CameraView
           facing={facing}
           mode="picture"
+          onCameraReady={() => void handleCameraReady()}
+          pictureSize={pictureSize}
           ref={cameraRef}
           style={styles.cameraView}
           testID="camera-preview"

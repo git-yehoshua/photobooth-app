@@ -1,0 +1,35 @@
+The /android project does not contain any URI schemes. Expo CLI will not be able to use links to launch the project. You can configure a custom URI scheme using the --scheme option.
+Starting project at C:\pb
+Using src/app as the root directory for Expo Router.
+Starting Metro Bundler
+warning: Bundler cache is empty, rebuilding (this may take a minute)
+Waiting on http://localhost:8081
+Logs for your project will appear below.
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓░░░░░░░░░░░░░░░  9.6% (16/64)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓░░░░░░░░░░░░░ 19.1% ( 91/208)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓░░░░░░░░░░ 40.3% (314/504)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓▓▓░░░░░░░ 58.6% (617/822)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 69.4% ( 851/1057)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 81.4% (1067/1183)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 95.9% (1418/1448)
+Android Bundled 26739ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts (1458 modules)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 971ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts (669 modules)
+Android Bundled 589ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\node_modules\expo-file-system\legacy.ts (519 modules)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 173ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts (1 module)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 93ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts (1 module)
+Android Bundled 114ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\node_modules\expo-file-system\legacy.ts (1 module)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\PrintManager.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 1251ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\PrintManager.ts (17 modules)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\adapters\ClassicThermalAdapter.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 1131ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\adapters\ClassicThermalAdapter.ts (675 modules)
+Android Bundled 219ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\index.ts (1 module)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 233ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\thermal\preview.ts (1 module)
+Android Bundled 75ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\node_modules\expo-file-system\legacy.ts (1 module)
+Android ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\PrintManager.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android Bundled 10ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\PrintManager.ts (1 module)
+Android Bundled 180ms ..\Users\1biss\Documents\Projects\photobooth-workspace\photobooth-app\src\modules\print\adapters\ClassicThermalAdapter.ts (1 module)

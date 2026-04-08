@@ -35,6 +35,15 @@ export class PrintManager {
     return adapter.prepare(job);
   }
 
+  async printPrepared(job: PreparedPrintJob): Promise<void> {
+    const adapter = this.adapters.get(job.mode);
+    if (!adapter) {
+      throw new PrintAdapterNotRegisteredError(job.mode);
+    }
+
+    await adapter.print(job);
+  }
+
   async print(job: PrintJob): Promise<void> {
     const adapter = this.adapters.get(job.mode);
     if (!adapter) {

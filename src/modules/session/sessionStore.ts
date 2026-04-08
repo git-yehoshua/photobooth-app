@@ -2,10 +2,11 @@ import { create } from 'zustand';
 
 import { LAYOUT_CONFIGS } from '../../constants/layouts';
 import { settingsStore } from '../settings/SettingsStore';
-import type { FilterPreset, FramePreset, LayoutType, PaymentMethod, SessionData, SessionState, SessionStore } from '../../types';
+import type { FilterPreset, FramePreset, LayoutType, PaymentMethod, SessionData, SessionState, SessionStore, ThermalTone } from '../../types';
 
 const DEFAULT_FILTER: FilterPreset = 'original';
-const DEFAULT_FRAME: FramePreset = 'none';
+const DEFAULT_TONE: ThermalTone = 'bw';
+const DEFAULT_FRAME: FramePreset = 'white';
 const DEFAULT_SHOT_COUNT = 8;
 const DEFAULT_LAYOUT: LayoutType = 'classic';
 
@@ -42,6 +43,7 @@ function getInitialSessionData(): SessionData {
     requiredSelections: LAYOUT_CONFIGS[DEFAULT_LAYOUT].requiredSelections,
     selectedPhotoIndices: [],
     activeFilter: DEFAULT_FILTER,
+    thermalTone: DEFAULT_TONE,
     activeFrame: DEFAULT_FRAME,
     beautyModeEnabled: false,
     customMessage: '',
@@ -122,6 +124,9 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     },
     setFilter: (filter: FilterPreset) => {
       set({ activeFilter: filter });
+    },
+    setThermalTone: (tone: ThermalTone) => {
+      set({ thermalTone: tone });
     },
     setFrame: (frame: FramePreset) => {
       set({ activeFrame: frame });

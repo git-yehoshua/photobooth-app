@@ -74,9 +74,12 @@ export const defaultOperatorSettings: OperatorSettings = {
   timelapseEnabled: false,
 
   printerConfig: {
-    transport: 'ble',
+    transport: 'classic',
     address: '',
     paperWidthMM: 57,
+    layoutScalePercent: 96,
+    classicUuid: '00001101-0000-1000-8000-00805F9B34FB',
+    classicChannel: undefined,
     bleServiceUUID: '',
     bleCharacteristicUUID: '',
     bleWriteType: 'auto',
@@ -122,14 +125,41 @@ class SettingsStore {
 
     try {
       const parsed = JSON.parse(raw) as OperatorSettings;
-      return { ...defaultOperatorSettings, ...parsed };
+      return {
+        ...defaultOperatorSettings,
+        ...parsed,
+        paymentMethods: {
+          ...defaultOperatorSettings.paymentMethods,
+          ...(parsed.paymentMethods ?? {}),
+        },
+        printerConfig: {
+          ...defaultOperatorSettings.printerConfig,
+          ...(parsed.printerConfig ?? {}),
+        },
+      };
     } catch {
       return defaultOperatorSettings;
     }
   }
 
   updateSettings(updates: Partial<OperatorSettings>): OperatorSettings {
-    const next = { ...this.getSettings(), ...updates };
+    const current = this.getSettings();
+    const next: OperatorSettings = {
+      ...current,
+      ...updates,
+      paymentMethods: updates.paymentMethods
+        ? {
+            ...current.paymentMethods,
+            ...updates.paymentMethods,
+          }
+        : current.paymentMethods,
+      printerConfig: updates.printerConfig
+        ? {
+            ...current.printerConfig,
+            ...updates.printerConfig,
+          }
+        : current.printerConfig,
+    };
     this.storage.set(SETTINGS_KEY, JSON.stringify(next));
     return next;
   }
