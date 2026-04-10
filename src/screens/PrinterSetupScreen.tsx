@@ -25,9 +25,10 @@ import {
   type ClassicBondedPrinter,
   classicPrinterService,
 } from '../modules/print/classic/ClassicPrinterService';
+import { getThermalTuneLabelKey } from '../modules/print/stripThemes';
 import { buildEscPosTestPrintPayload } from '../modules/print/thermal/escpos';
 import { settingsStore } from '../modules/settings/SettingsStore';
-import type { PaperWidthMM, PrinterConfig, PrinterTransportType } from '../types';
+import type { FilterPreset, PaperWidthMM, PrinterConfig, PrinterTransportType } from '../types';
 import type { OperatorSettings } from '../types/settings.types';
 
 type Props = NativeStackScreenProps<AdminStackParamList, 'PrinterSetup'>;
@@ -36,10 +37,24 @@ const TRANSPORTS: PrinterTransportType[] = ['classic', 'ble', 'wifi', 'usb'];
 const PAPER_WIDTHS: PaperWidthMM[] = [57, 80];
 const BLE_WRITE_TYPES: NonNullable<PrinterConfig['bleWriteType']>[] = ['auto', 'withoutResponse', 'withResponse'];
 const PRINT_QUALITY_OPTIONS: OperatorSettings['printQuality'][] = ['draft', 'standard', 'high'];
+const THERMAL_TUNING_OPTIONS: FilterPreset[] = ['original', 'bright', 'film', 'glow'];
 const STRIP_SCALE_OPTIONS = [
   { label: 'Safe', value: 92 },
   { label: 'Balanced', value: 96 },
-  { label: 'Fill', value: 100 },
+  { label: 'Full width', value: 100 },
+] as const;
+const HORIZONTAL_OFFSET_OPTIONS = [
+  { label: 'Left', value: -24 },
+  { label: 'Slight left', value: -12 },
+  { label: 'Centered', value: 0 },
+  { label: 'Slight right', value: 12 },
+  { label: 'Right', value: 24 },
+] as const;
+const FEED_OPTIONS = [
+  { label: 'None', value: 0 },
+  { label: 'Small', value: 8 },
+  { label: 'Medium', value: 16 },
+  { label: 'Large', value: 24 },
 ] as const;
 
 type ReadyBlePrinterConfig = PrinterConfig & {
@@ -167,6 +182,9 @@ export function PrinterSetupScreen({ navigation }: Props) {
   const initialPrinterConfig = initialSettings.printerConfig;
   const [printerConfig, setPrinterConfig] = useState(initialPrinterConfig);
   const [printQuality, setPrintQuality] = useState<OperatorSettings['printQuality']>(initialSettings.printQuality);
+  const [defaultThermalFilterPreset, setDefaultThermalFilterPreset] = useState<FilterPreset>(
+    initialSettings.defaultThermalFilterPreset
+  );
   const [eventNameInput, setEventNameInput] = useState(initialSettings.eventName);
   const [showEventNameOnStrip, setShowEventNameOnStrip] = useState(initialSettings.showEventNameOnStrip);
   const [showDateOnStrip, setShowDateOnStrip] = useState(initialSettings.showDateOnStrip);
@@ -222,6 +240,7 @@ export function PrinterSetupScreen({ navigation }: Props) {
   const syncSettings = (nextSettings: OperatorSettings, syncBrandingDraft = true) => {
     setPrinterConfig(nextSettings.printerConfig);
     setPrintQuality(nextSettings.printQuality);
+    setDefaultThermalFilterPreset(nextSettings.defaultThermalFilterPreset);
     if (syncBrandingDraft) {
       setShowEventNameOnStrip(nextSettings.showEventNameOnStrip);
       setShowDateOnStrip(nextSettings.showDateOnStrip);
@@ -276,10 +295,48 @@ export function PrinterSetupScreen({ navigation }: Props) {
     });
     setStatusMessage(
       layoutScalePercent === 100
-        ? 'Strip fit set to Fill. If the edges get clipped, switch back to Balanced.'
+        ? 'Strip fit set to Full width. This uses more of the printable area on 57/58mm rolls.'
         : layoutScalePercent === 92
           ? 'Strip fit set to Safe. Use this if your printer clips the left or right edges.'
-          : 'Strip fit set to Balanced. This is the recommended default for most HPRT printers.'
+          : 'Strip fit set to Balanced. Use this if Full width feels a little too tight.'
+    );
+  };
+
+  const selectHorizontalOffset = (horizontalOffsetDots: number) => {
+    updatePrinterConfig({
+      ...printerConfig,
+      horizontalOffsetDots,
+    });
+    setStatusMessage(
+      horizontalOffsetDots === 0
+        ? 'Horizontal alignment centered. Use this as the default calibration baseline.'
+        : horizontalOffsetDots < 0
+          ? `Horizontal alignment nudged left by ${Math.abs(horizontalOffsetDots)} dots. Use this if the strip prints too far right on paper.`
+          : 'Horizontal alignment nudged right. Use this if the strip prints too far left on paper.'
+    );
+  };
+
+  const selectTopFeed = (topFeedDots: number) => {
+    updatePrinterConfig({
+      ...printerConfig,
+      topFeedDots,
+    });
+    setStatusMessage(
+      topFeedDots === 0
+        ? 'Top margin set to none. Add top space only if the strip feels cramped at the start.'
+        : `Top margin set to ${topFeedDots} dots. This adds breathing room before the strip begins.`
+    );
+  };
+
+  const selectBottomFeed = (bottomFeedDots: number) => {
+    updatePrinterConfig({
+      ...printerConfig,
+      bottomFeedDots,
+    });
+    setStatusMessage(
+      bottomFeedDots === 0
+        ? 'Bottom feed spacing set to none. Increase this only if the strip ends too close to the tear line.'
+        : `Bottom feed spacing set to ${bottomFeedDots} dots. This adds extra paper after the strip before cut.`
     );
   };
 
@@ -291,6 +348,13 @@ export function PrinterSetupScreen({ navigation }: Props) {
         : nextPrintQuality === 'draft'
           ? 'Draft quality enabled. This is faster, but the print will look flatter.'
           : 'Standard quality enabled. This balances speed and clarity.'
+    );
+  };
+
+  const selectDefaultThermalFilterPreset = (nextFilterPreset: FilterPreset) => {
+    updateOperatorSettings({ defaultThermalFilterPreset: nextFilterPreset });
+    setStatusMessage(
+      `Default thermal tune set to ${t(getThermalTuneLabelKey(nextFilterPreset))}. New sessions will start from this preset.`
     );
   };
 
@@ -682,7 +746,7 @@ export function PrinterSetupScreen({ navigation }: Props) {
           copies: 1,
           layout: 'classic',
           sourceUris: [''],
-          filterPreset: 'original',
+          filterPreset: defaultThermalFilterPreset,
         });
 
         updatePrinterConfig({
@@ -704,7 +768,7 @@ export function PrinterSetupScreen({ navigation }: Props) {
           copies: 1,
           layout: 'classic',
           sourceUris: [''],
-          filterPreset: 'original',
+          filterPreset: defaultThermalFilterPreset,
         });
 
         updatePrinterConfig({
@@ -763,7 +827,7 @@ export function PrinterSetupScreen({ navigation }: Props) {
 
         <View style={styles.group}>
           <Text style={styles.groupTitle}>Strip tuning</Text>
-          <Text style={styles.statusText}>Start with Balanced. If you still see white side borders, try Fill. If edges get clipped, switch to Safe.</Text>
+          <Text style={styles.statusText}>Start with Balanced. Then use alignment controls to center the strip on the selected paper size instead of forcing scale to do all the correction work.</Text>
 
           <Text style={styles.fieldLabel}>Strip fit</Text>
           <View style={styles.rowWrap}>
@@ -771,15 +835,63 @@ export function PrinterSetupScreen({ navigation }: Props) {
               <Pressable
                 key={option.value}
                 onPress={() => selectLayoutScale(option.value)}
-                style={[styles.chip, (printerConfig.layoutScalePercent ?? 96) === option.value && styles.selectedChip]}
+                style={[styles.chip, (printerConfig.layoutScalePercent ?? 100) === option.value && styles.selectedChip]}
                 testID={`printer-strip-fit-${option.value}-chip`}
               >
-                <SelectionCheckmark size="sm" visible={(printerConfig.layoutScalePercent ?? 96) === option.value} />
+                <SelectionCheckmark size="sm" visible={(printerConfig.layoutScalePercent ?? 100) === option.value} />
                 <Text style={styles.chipLabel}>{option.label}</Text>
               </Pressable>
             ))}
           </View>
           <Text style={styles.helperText}>Safe = smaller image. Fill = wider image. Balanced is the default calibration target.</Text>
+
+          <Text style={styles.fieldLabel}>Horizontal alignment</Text>
+          <View style={styles.rowWrap}>
+            {HORIZONTAL_OFFSET_OPTIONS.map((option) => (
+              <Pressable
+                key={option.value}
+                onPress={() => selectHorizontalOffset(option.value)}
+                style={[styles.chip, (printerConfig.horizontalOffsetDots ?? 0) === option.value && styles.selectedChip]}
+                testID={`printer-horizontal-offset-${option.value}-chip`}
+              >
+                <SelectionCheckmark size="sm" visible={(printerConfig.horizontalOffsetDots ?? 0) === option.value} />
+                <Text style={styles.chipLabel}>{option.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={styles.helperText}>Use this only to nudge the whole strip left or right after paper size and strip fit are correct.</Text>
+
+          <Text style={styles.fieldLabel}>Top margin</Text>
+          <View style={styles.rowWrap}>
+            {FEED_OPTIONS.map((option) => (
+              <Pressable
+                key={`top-${option.value}`}
+                onPress={() => selectTopFeed(option.value)}
+                style={[styles.chip, (printerConfig.topFeedDots ?? 0) === option.value && styles.selectedChip]}
+                testID={`printer-top-feed-${option.value}-chip`}
+              >
+                <SelectionCheckmark size="sm" visible={(printerConfig.topFeedDots ?? 0) === option.value} />
+                <Text style={styles.chipLabel}>{option.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={styles.helperText}>Adds blank paper before the strip begins. Keep this at None unless the start feels cramped.</Text>
+
+          <Text style={styles.fieldLabel}>Bottom feed</Text>
+          <View style={styles.rowWrap}>
+            {FEED_OPTIONS.map((option) => (
+              <Pressable
+                key={`bottom-${option.value}`}
+                onPress={() => selectBottomFeed(option.value)}
+                style={[styles.chip, (printerConfig.bottomFeedDots ?? 0) === option.value && styles.selectedChip]}
+                testID={`printer-bottom-feed-${option.value}-chip`}
+              >
+                <SelectionCheckmark size="sm" visible={(printerConfig.bottomFeedDots ?? 0) === option.value} />
+                <Text style={styles.chipLabel}>{option.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={styles.helperText}>Adds extra paper after the strip before cut. Useful if the footer feels too close to the tear line.</Text>
 
           <Text style={styles.fieldLabel}>Print quality</Text>
           <View style={styles.rowWrap}>
@@ -796,6 +908,22 @@ export function PrinterSetupScreen({ navigation }: Props) {
             ))}
           </View>
           <Text style={styles.helperText}>High clarity boosts contrast and edge definition before the thermal dithering pass.</Text>
+
+          <Text style={styles.fieldLabel}>Default thermal tune</Text>
+          <View style={styles.rowWrap}>
+            {THERMAL_TUNING_OPTIONS.map((filterPreset) => (
+              <Pressable
+                key={filterPreset}
+                onPress={() => selectDefaultThermalFilterPreset(filterPreset)}
+                style={[styles.chip, defaultThermalFilterPreset === filterPreset && styles.selectedChip]}
+                testID={`printer-default-thermal-${filterPreset}-chip`}
+              >
+                <SelectionCheckmark size="sm" visible={defaultThermalFilterPreset === filterPreset} />
+                <Text style={styles.chipLabel}>{t(getThermalTuneLabelKey(filterPreset))}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={styles.helperText}>This is the starting preset for new sessions and admin strip pipeline tests.</Text>
         </View>
 
         <View style={styles.group}>

@@ -7,7 +7,7 @@
     "start:go:lan": "node scripts/start-go-lan.js",
     "start:go:tunnel": "expo start --clear --go --host tunnel",
     "start:clean": "expo start --clear",
-    "android": "expo run:android",
+    "android": "node scripts/run-android.js",
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "eslint . --fix",

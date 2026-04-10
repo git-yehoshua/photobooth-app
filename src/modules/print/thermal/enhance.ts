@@ -1,6 +1,7 @@
 import type { FilterPreset, ThermalTone } from '../../../types';
 import type { OperatorSettings } from '../../../types/settings.types';
 import type { ThermalBitmap } from './types';
+import { resolveThermalTuningProfile } from './tuning';
 
 type PrintQuality = OperatorSettings['printQuality'];
 
@@ -59,40 +60,19 @@ export function optimizeThermalPhoto(
 
   const histogram = buildHistogram(pixels);
   const totalPixels = pixels.length;
-  const baseBlackPoint = printQuality === 'high' ? 0.05 : 0.07;
-  const baseWhitePoint = printQuality === 'high' ? 0.975 : 0.955;
-  const blackPointShift = filterPreset === 'film' ? -0.01 : filterPreset === 'bright' ? 0.015 : 0;
-  const whitePointShift = filterPreset === 'bright' || filterPreset === 'glow' ? 0.015 : 0;
-  const blackPoint = percentileValue(histogram, totalPixels, Math.max(0.01, baseBlackPoint + blackPointShift));
-  const whitePoint = percentileValue(histogram, totalPixels, Math.min(0.995, baseWhitePoint + whitePointShift));
+  const tuning = resolveThermalTuningProfile(filterPreset, thermalTone, printQuality);
+  const baseBlackPoint = printQuality === 'high' ? 0.025 : printQuality === 'draft' ? 0.055 : 0.04;
+  const baseWhitePoint = printQuality === 'high' ? 0.985 : printQuality === 'draft' ? 0.965 : 0.975;
+  const blackPoint = percentileValue(histogram, totalPixels, Math.max(0.01, baseBlackPoint + tuning.blackPointShift));
+  const whitePoint = percentileValue(histogram, totalPixels, Math.min(0.995, baseWhitePoint + tuning.whitePointShift));
 
-  const baseGamma = printQuality === 'high' ? 0.88 : printQuality === 'draft' ? 0.98 : 0.92;
-  const baseContrast = printQuality === 'high' ? 1.26 : printQuality === 'draft' ? 1.06 : 1.16;
+  const baseGamma = printQuality === 'high' ? 0.92 : printQuality === 'draft' ? 1.01 : 0.96;
+  const baseContrast = printQuality === 'high' ? 1.14 : printQuality === 'draft' ? 1.0 : 1.08;
   const baseSharpenAmount = printQuality === 'high' ? 0.32 : printQuality === 'draft' ? 0 : 0.18;
-  const gamma =
-    filterPreset === 'bright' || filterPreset === 'glow'
-      ? baseGamma * 0.92
-      : filterPreset === 'film'
-        ? baseGamma * 0.96
-        : thermalTone === 'grayscale'
-          ? baseGamma * 1.02
-          : baseGamma;
-  const contrast =
-    filterPreset === 'film'
-      ? baseContrast + 0.18
-      : filterPreset === 'bright'
-        ? baseContrast + 0.04
-        : filterPreset === 'glow'
-          ? baseContrast - 0.08
-          : baseContrast;
-  const sharpenAmount =
-    filterPreset === 'film'
-      ? baseSharpenAmount + 0.1
-      : filterPreset === 'glow'
-        ? Math.max(0, baseSharpenAmount - 0.08)
-        : baseSharpenAmount;
-  const brightnessLift =
-    filterPreset === 'bright' ? 16 : filterPreset === 'glow' ? 10 : filterPreset === 'film' ? -6 : 0;
+  const gamma = baseGamma * tuning.gammaMultiplier;
+  const contrast = baseContrast + tuning.contrastDelta;
+  const sharpenAmount = Math.max(0, baseSharpenAmount + tuning.sharpenDelta);
+  const brightnessLift = tuning.brightnessLift;
 
   const leveled = new Float32Array(pixels.length);
   for (let index = 0; index < pixels.length; index += 1) {

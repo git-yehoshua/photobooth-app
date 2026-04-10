@@ -2,8 +2,9 @@ import type { FilterPreset, FramePreset, LayoutType, PaperWidthMM, ThermalTone }
 import type { OperatorSettings } from '../../../types/settings.types';
 import { buildStripBrandingLines } from '../stripBranding';
 import { composeThermalStripBitmap } from './compose';
-import { floydSteinbergDither, thresholdBitmap } from './dither';
+import { floydSteinbergDither } from './dither';
 import { concatRasterCommands, encodeEscPosRaster } from './raster';
+import { resolveThermalDitherThreshold } from './tuning';
 
 const ESC = 0x1b;
 const GS = 0x1d;
@@ -29,30 +30,6 @@ function joinChunks(chunks: number[][]): Uint8Array {
   return bytes;
 }
 
-function resolveDitherThreshold(
-  tone: ThermalTone,
-  filterPreset: FilterPreset,
-  printQuality: OperatorSettings['printQuality']
-): number {
-  if (tone === 'bw') {
-    if (filterPreset === 'bright') {
-      return 160;
-    }
-    if (filterPreset === 'film') {
-      return 144;
-    }
-    return printQuality === 'high' ? 142 : 150;
-  }
-
-  if (filterPreset === 'bright') {
-    return 126;
-  }
-  if (filterPreset === 'film') {
-    return 116;
-  }
-  return printQuality === 'high' ? 120 : 128;
-}
-
 export function buildEscPosTestPrintPayload(title = 'Photobooth Printer Test'): Uint8Array {
   const timestamp = new Date().toISOString();
   return joinChunks([
@@ -70,17 +47,20 @@ export function buildEscPosTestPrintPayload(title = 'Photobooth Printer Test'): 
 }
 
 interface ThermalPhotoPayloadOptions {
+  bottomFeedDots?: number;
   photoUris: string[];
   layout: LayoutType;
   paperWidthMM: PaperWidthMM;
   filterPreset?: FilterPreset;
   thermalTone?: ThermalTone;
   framePreset?: FramePreset;
+  horizontalOffsetDots?: number;
   eventName?: string;
   showDateOnStrip?: boolean;
   showEventNameOnStrip?: boolean;
   printQuality?: OperatorSettings['printQuality'];
   layoutScalePercent?: number;
+  topFeedDots?: number;
 }
 
 export async function buildEscPosThermalPhotoPayload(options: ThermalPhotoPayloadOptions): Promise<Uint8Array> {
@@ -93,19 +73,22 @@ export async function buildEscPosThermalPhotoPayload(options: ThermalPhotoPayloa
   });
 
   const composed = await composeThermalStripBitmap({
+    bottomFeedDots: options.bottomFeedDots,
     brandingLines,
     filterPreset,
     framePreset: options.framePreset,
+    horizontalOffsetDots: options.horizontalOffsetDots,
     layout: options.layout,
     layoutScalePercent: options.layoutScalePercent,
     paperWidthMM: options.paperWidthMM,
     photoUris: options.photoUris,
     printQuality: options.printQuality,
     thermalTone,
+    topFeedDots: options.topFeedDots,
   });
 
-  const threshold = resolveDitherThreshold(thermalTone, filterPreset, options.printQuality ?? 'standard');
-  const rasterReady = thermalTone === 'bw' ? thresholdBitmap(composed, threshold) : floydSteinbergDither(composed, threshold);
+  const threshold = resolveThermalDitherThreshold(filterPreset, thermalTone, options.printQuality ?? 'standard');
+  const rasterReady = floydSteinbergDither(composed, threshold);
   const raster = encodeEscPosRaster(rasterReady);
 
   const init = new Uint8Array([
@@ -121,7 +104,7 @@ export async function buildEscPosThermalPhotoPayload(options: ThermalPhotoPayloa
     (rasterReady.width >> 8) & 0xff,
     ESC,
     0x61,
-    0x00,
+    0x01,
   ]);
   const feedAndCut = new Uint8Array([LF, LF, LF, GS, 0x56, 0x00]);
 

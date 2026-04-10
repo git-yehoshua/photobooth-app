@@ -1,4 +1,4 @@
-import { Image, InteractionManager, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Image, InteractionManager, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { StripLayoutPreview } from '../components/StripLayoutPreview';
 import { colors } from '../constants/colors';
 import { spacing } from '../constants/spacing';
 import { buildStripBrandingLines } from '../modules/print/stripBranding';
+import { getStripLayoutMetrics } from '../modules/print/stripLayoutMetrics';
 import { STRIP_STYLE_OPTIONS, getStripStyleLabelKey, getThermalTuneLabelKey } from '../modules/print/stripThemes';
 import { getPrinterReadiness } from '../modules/print/printerReadiness';
 import { useSessionStore } from '../modules/session/sessionStore';
@@ -23,25 +24,26 @@ type Props = NativeStackScreenProps<GuestStackParamList, 'FilterFinalize'>;
 const THERMAL_TONES: ThermalTone[] = ['bw', 'grayscale'];
 const THERMAL_TUNING_OPTIONS: FilterPreset[] = ['original', 'bright', 'film', 'glow'];
 
-function normalizeThermalFilterPreset(filterPreset: FilterPreset): FilterPreset {
+function normalizeThermalFilterPreset(filterPreset: FilterPreset, fallbackPreset: FilterPreset = 'original'): FilterPreset {
   if (THERMAL_TUNING_OPTIONS.includes(filterPreset)) {
     return filterPreset;
   }
 
-  return 'original';
+  return THERMAL_TUNING_OPTIONS.includes(fallbackPreset) ? fallbackPreset : 'original';
 }
 
 export function FilterFinalizeScreen({ navigation }: Props) {
   const { t } = useTranslation();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const settings = settingsStore.getSettings();
+  const defaultThermalFilterPreset = normalizeThermalFilterPreset(settings.defaultThermalFilterPreset ?? 'original');
   const paperWidthMM = settings.printerConfig.paperWidthMM;
   const printerReadiness = getPrinterReadiness(settings.printerConfig);
   const selectedLayout = useSessionStore((state) => state.selectedLayout);
   const capturedPhotos = useSessionStore((state) => state.capturedPhotos);
   const selectedPhotoIndices = useSessionStore((state) => state.selectedPhotoIndices);
   const selectedCount = useSessionStore((state) => state.selectedPhotoIndices.length);
-  const activeFilter = normalizeThermalFilterPreset(useSessionStore((state) => state.activeFilter));
+  const activeFilter = normalizeThermalFilterPreset(useSessionStore((state) => state.activeFilter), defaultThermalFilterPreset);
   const thermalTone = useSessionStore((state) => state.thermalTone);
   const activeFrame = useSessionStore((state) => state.activeFrame);
   const composedStripUri = useSessionStore((state) => state.composedStripUri);
@@ -49,7 +51,6 @@ export function FilterFinalizeScreen({ navigation }: Props) {
   const [renderedPreviewUri, setRenderedPreviewUri] = useState<string | null>(composedStripUri);
   const [isRenderingPreview, setIsRenderingPreview] = useState(false);
   const [pendingAction, setPendingAction] = useState<'printerSetup' | 'print' | null>(null);
-  const heroHeight = Math.max(260, Math.min(380, Math.floor(height * 0.44)));
   const brandingLines = useMemo(
     () =>
       buildStripBrandingLines({
@@ -66,6 +67,44 @@ export function FilterFinalizeScreen({ navigation }: Props) {
         .filter((value): value is string => Boolean(value)),
     [capturedPhotos, selectedPhotoIndices]
   );
+  const previewMetrics = useMemo(
+    () =>
+      getStripLayoutMetrics({
+        brandingLineCount: brandingLines.length,
+        bottomFeedDots: settings.printerConfig.bottomFeedDots,
+        framePreset: activeFrame,
+        horizontalOffsetDots: settings.printerConfig.horizontalOffsetDots,
+        layout: selectedLayout ?? 'classic',
+        layoutScalePercent: settings.printerConfig.layoutScalePercent,
+        paperWidthMM,
+        topFeedDots: settings.printerConfig.topFeedDots,
+      }),
+    [
+      activeFrame,
+      brandingLines.length,
+      paperWidthMM,
+      selectedLayout,
+      settings.printerConfig.bottomFeedDots,
+      settings.printerConfig.horizontalOffsetDots,
+      settings.printerConfig.layoutScalePercent,
+      settings.printerConfig.topFeedDots,
+    ]
+  );
+  const previewMaxWidth = Math.max(180, width - spacing.md * 4);
+  const previewMaxHeight = Math.max(300, Math.min(440, Math.floor(height * 0.46)));
+  const previewStageHeight =
+    previewMetrics.stripAspectRatio >= 1
+      ? Math.min(previewMaxHeight, Math.floor(previewMaxWidth / previewMetrics.stripAspectRatio))
+      : previewMaxHeight;
+  const previewStageWidth = Math.min(
+    previewMaxWidth,
+    Math.max(112, Math.round(previewStageHeight * previewMetrics.stripAspectRatio))
+  );
+  const previewLongEdge = previewMetrics.stripAspectRatio >= 1 ? previewStageWidth : previewStageHeight;
+  const previewHeroHeight = previewStageHeight + spacing.md * 2;
+  const hasSelectedPhotos = selectedUris.length > 0;
+  const hasRenderedPreview = Boolean(renderedPreviewUri);
+  const showPlacementPreview = hasSelectedPhotos && !hasRenderedPreview;
 
   useEffect(() => {
     actions.transitionTo('FILTER_FINALIZE');
@@ -105,11 +144,10 @@ export function FilterFinalizeScreen({ navigation }: Props) {
           setRenderedPreviewUri(previewUri);
           actions.setComposedStrip(previewUri);
         }
-      } catch {
-        if (!cancelled) {
-          setRenderedPreviewUri(null);
-          actions.setComposedStrip(null);
-        }
+      } catch (error) {
+        // Keep the last successful preview on-screen so the user never sees
+        // a contradictory raw fallback while the next render is recomputing.
+        console.warn('Failed to build thermal preview for finalize screen.', error);
       } finally {
         if (!cancelled) {
           setIsRenderingPreview(false);
@@ -197,25 +235,42 @@ export function FilterFinalizeScreen({ navigation }: Props) {
         <View style={styles.previewCard}>
           <Text style={styles.previewLabel}>{t('finalize.previewLabel')}</Text>
 
-          <View style={[styles.previewHero, { minHeight: heroHeight }]}>
-            {renderedPreviewUri ? (
-              <Image resizeMode="contain" source={{ uri: renderedPreviewUri }} style={[styles.previewHeroImage, { height: heroHeight }]} />
-            ) : (
-              <StripLayoutPreview
-                brandingLines={brandingLines}
-                framePreset={activeFrame}
-                layout={selectedLayout ?? 'classic'}
-                photoUris={selectedUris}
-                size="xl"
-              />
-            )}
+          <View style={[styles.previewHero, { minHeight: previewHeroHeight }]}>
+            <View style={[styles.previewStage, { height: previewStageHeight, width: previewStageWidth }]}>
+              {renderedPreviewUri ? (
+                <Image
+                  resizeMode="contain"
+                  source={{ uri: renderedPreviewUri }}
+                  style={[styles.previewHeroImage, { height: previewStageHeight, width: previewStageWidth }]}
+                />
+              ) : (
+                <View style={showPlacementPreview ? styles.previewPlacementWrap : styles.previewPlaceholderWrap}>
+                  <StripLayoutPreview
+                    brandingLines={brandingLines}
+                    displayMode={showPlacementPreview ? 'schematic' : 'print'}
+                    framePreset={activeFrame}
+                    layout={selectedLayout ?? 'classic'}
+                    longEdge={previewLongEdge}
+                    photoUris={showPlacementPreview ? selectedUris : []}
+                  />
+                </View>
+              )}
+
+              {isRenderingPreview ? (
+                <View style={styles.previewOverlay}>
+                  <ActivityIndicator color={colors.textPrimary} size="small" />
+                  <Text style={styles.previewOverlayText}>
+                    {showPlacementPreview ? t('finalize.renderingPlacement') : t('finalize.rendering')}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
           </View>
 
           <Text style={styles.previewMeta}>{t('finalize.selectedCount', { count: selectedCount })}</Text>
           <Text style={styles.previewMetaSecondary}>
-            {t(getThermalTuneLabelKey(activeFilter))} • {t(getStripStyleLabelKey(activeFrame))}
+            {t(getThermalTuneLabelKey(activeFilter))} / {t(getStripStyleLabelKey(activeFrame))}
           </Text>
-          {isRenderingPreview ? <Text style={styles.renderingMeta}>{t('finalize.rendering')}</Text> : null}
         </View>
 
         <View style={styles.optionGroup}>
@@ -330,9 +385,38 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     width: '100%',
   },
+  previewStage: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  previewPlaceholderWrap: {
+    opacity: 0.78,
+  },
+  previewPlacementWrap: {
+    opacity: 0.92,
+  },
+  previewOverlay: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(248,250,252,0.92)',
+    borderColor: colors.borderSubtle,
+    borderRadius: 999,
+    borderWidth: 1,
+    bottom: spacing.xs,
+    flexDirection: 'row',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+    position: 'absolute',
+  },
+  previewOverlayText: {
+    color: colors.textPrimary,
+    fontSize: 12,
+    fontWeight: '600',
+  },
   previewHeroImage: {
+    maxHeight: '100%',
     maxWidth: '100%',
-    width: '100%',
   },
   previewLabel: {
     color: colors.textMuted,
@@ -348,11 +432,6 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: 12,
     fontWeight: '600',
-    textAlign: 'center',
-  },
-  renderingMeta: {
-    color: colors.textMuted,
-    fontSize: 12,
     textAlign: 'center',
   },
   optionGroup: {
@@ -421,3 +500,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+

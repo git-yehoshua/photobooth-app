@@ -16,9 +16,11 @@ export interface StripTheme {
   thermalCellBorderWidth: number;
   thermalFooterHeight: number;
   thermalGap: number;
+  thermalHeaderColor: number;
   thermalHeaderHeight: number;
   thermalOuterPadding: number;
   thermalPerforationColor?: number;
+  thermalRailColor?: number;
   thermalRailWidth: number;
   thermalTextColor: number;
 }
@@ -38,13 +40,14 @@ const CLASSIC_THEME: StripTheme = {
   previewHeaderColor: '#FCFCFD',
   previewTextColor: '#111827',
   thermalBackground: 255,
-  thermalBottomPadding: 10,
+  thermalBottomPadding: 8,
   thermalCellBorderColor: 255,
   thermalCellBorderWidth: 0,
-  thermalFooterHeight: 54,
-  thermalGap: 8,
-  thermalHeaderHeight: 8,
-  thermalOuterPadding: 10,
+  thermalFooterHeight: 64,
+  thermalGap: 6,
+  thermalHeaderColor: 255,
+  thermalHeaderHeight: 4,
+  thermalOuterPadding: 4,
   thermalRailWidth: 0,
   thermalTextColor: 0,
 };
@@ -58,38 +61,41 @@ const SIGNATURE_THEME: StripTheme = {
   previewHeaderColor: '#FFFFFF',
   previewTextColor: '#111827',
   thermalBackground: 255,
-  thermalBottomPadding: 12,
+  thermalBottomPadding: 10,
   thermalCellBorderColor: 255,
   thermalCellBorderWidth: 0,
-  thermalFooterHeight: 74,
-  thermalGap: 8,
-  thermalHeaderHeight: 8,
-  thermalOuterPadding: 12,
+  thermalFooterHeight: 82,
+  thermalGap: 6,
+  thermalHeaderColor: 255,
+  thermalHeaderHeight: 4,
+  thermalOuterPadding: 6,
   thermalRailWidth: 0,
   thermalTextColor: 0,
 };
 
 const FILM_THEME: StripTheme = {
   key: 'film',
-  previewBackgroundColor: '#101010',
-  previewCellBorderColor: '#F8FAFC',
+  previewBackgroundColor: '#FFFFFF',
+  previewCellBorderColor: '#111827',
   previewCellBorderWidth: 2,
-  previewFooterColor: '#101010',
-  previewHeaderColor: '#101010',
-  previewPerforationColor: '#F8FAFC',
-  previewRailColor: '#101010',
-  previewTextColor: '#F8FAFC',
-  thermalBackground: 0,
+  previewFooterColor: '#FFFFFF',
+  previewHeaderColor: '#111827',
+  previewPerforationColor: '#FFFFFF',
+  previewRailColor: '#111827',
+  previewTextColor: '#111827',
+  thermalBackground: 255,
   thermalBottomPadding: 10,
-  thermalCellBorderColor: 255,
-  thermalCellBorderWidth: 3,
-  thermalFooterHeight: 42,
-  thermalGap: 10,
-  thermalHeaderHeight: 18,
-  thermalOuterPadding: 8,
+  thermalCellBorderColor: 0,
+  thermalCellBorderWidth: 2,
+  thermalFooterHeight: 56,
+  thermalGap: 6,
+  thermalHeaderColor: 0,
+  thermalHeaderHeight: 8,
+  thermalOuterPadding: 6,
   thermalPerforationColor: 255,
-  thermalRailWidth: 20,
-  thermalTextColor: 255,
+  thermalRailColor: 0,
+  thermalRailWidth: 14,
+  thermalTextColor: 0,
 };
 
 export function resolveStripTheme(framePreset: FramePreset | undefined): StripTheme {

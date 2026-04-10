@@ -1,5 +1,5 @@
 import type { PaymentMethod } from './payment.types';
-import type { LayoutType } from './pipeline.types';
+import type { FilterPreset, LayoutType } from './pipeline.types';
 import type { PrinterConfig } from './print.types';
 
 export type SupportedLanguage = 'en' | 'ko' | 'fil';
@@ -20,6 +20,7 @@ export interface OperatorSettings {
 
   printerConfig: PrinterConfig;
   copiesPerSession: 1 | 2 | 3 | 4;
+  defaultThermalFilterPreset: FilterPreset;
   printQuality: 'draft' | 'standard' | 'high';
   showThermalPreview: boolean;
 

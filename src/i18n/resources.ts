@@ -73,6 +73,7 @@ const baseTranslation = {
     previewLabel: 'Thermal strip preview',
     selectedCount: '{{count}} selected photos',
     rendering: 'Rendering thermal preview...',
+    renderingPlacement: 'Preparing thermal preview. Showing photo placement...',
     toneLabel: 'Print tone',
     tuningLabel: 'Photo tune',
     styleLabel: 'Strip style',
@@ -94,7 +95,7 @@ const baseTranslation = {
   },
   review: {
     title: 'Looking good?',
-    subtitle: '{{selected}} selected · {{copies}} copies',
+    subtitle: '{{selected}} selected - {{copies}} copies',
     summaryLayout: 'Layout: {{layout}}',
     summaryFilter: 'Filter: {{filter}}',
     summaryTone: 'Tone: {{tone}}',
@@ -250,3 +251,4 @@ export const resources = {
     },
   },
 } as const;
+

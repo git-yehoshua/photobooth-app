@@ -85,9 +85,10 @@ export function QuantityScreen({ navigation }: Props) {
             <Text style={styles.previewLabel}>{t('quantity.previewLabel')}</Text>
             <StripLayoutPreview
               brandingLines={brandingLines}
+              displayMode="schematic"
               framePreset={activeFrame}
               layout={selectedLayout ?? 'classic'}
-              size={isWide ? 'lg' : 'md'}
+              size={isWide ? 'xl' : 'lg'}
             />
           </View>
         </View>

@@ -3,64 +3,31 @@ import { decode } from 'jpeg-js';
 
 import type { FilterPreset, FramePreset, LayoutType, PaperWidthMM, ThermalTone } from '../../../types';
 import type { OperatorSettings } from '../../../types/settings.types';
-import { resolveStripTheme } from '../stripThemes';
+import { clampLayoutScalePercent, getStripLayoutMetrics, getStripPerforationOffsets } from '../stripLayoutMetrics';
 import { drawBitmapText, measureBitmapTextHeight, measureBitmapText, pickBitmapTextScale } from './bitmapText';
 import { optimizeThermalPhoto } from './enhance';
 import type { ThermalBitmap } from './types';
 
 interface ComposeStripOptions {
+  bottomFeedDots?: number;
   photoUris: string[];
   layout: LayoutType;
   paperWidthMM: PaperWidthMM;
   filterPreset?: FilterPreset;
   framePreset?: FramePreset;
+  horizontalOffsetDots?: number;
   thermalTone?: ThermalTone;
   layoutScalePercent?: number;
   printQuality?: OperatorSettings['printQuality'];
   brandingLines?: string[];
+  topFeedDots?: number;
 }
 
-interface FrameGridSpec {
-  cols: number;
-  rows: number;
-  frames: number;
-  aspectRatio: number;
-}
-
-const PAPER_WIDTH_DOTS: Record<PaperWidthMM, number> = {
-  57: 384,
-  80: 576,
-};
-
-const LAYOUT_SPEC: Record<LayoutType, FrameGridSpec> = {
-  classic: { cols: 1, rows: 4, frames: 4, aspectRatio: 1.25 },
-  duo: { cols: 1, rows: 2, frames: 2, aspectRatio: 1.25 },
-  solo: { cols: 1, rows: 1, frames: 1, aspectRatio: 1.25 },
-  grid: { cols: 2, rows: 2, frames: 4, aspectRatio: 1 },
-  wide: { cols: 1, rows: 3, frames: 3, aspectRatio: 0.75 },
-};
-
-const MIN_FRAME_HEIGHT = 56;
-const MIN_SCALE_PERCENT = 88;
-const MAX_SCALE_PERCENT = 100;
-const SCALE_STEP = 8;
 const MAX_COMPOSE_CACHE_ENTRIES = 6;
 const composeCache = new Map<string, Promise<ThermalBitmap>>();
 
 function clampByte(value: number): number {
   return Math.max(0, Math.min(255, Math.round(value)));
-}
-
-function clampScalePercent(value?: number): number {
-  if (typeof value !== 'number' || Number.isNaN(value)) {
-    return 96;
-  }
-
-  return Math.max(MIN_SCALE_PERCENT, Math.min(MAX_SCALE_PERCENT, Math.round(value)));
-}
-
-function floorToStep(value: number, step: number): number {
-  return Math.max(step, Math.floor(value / step) * step);
 }
 
 function createBitmap(width: number, height: number, fill: number): ThermalBitmap {
@@ -97,6 +64,31 @@ function drawRect(target: ThermalBitmap, x: number, y: number, width: number, he
   }
 }
 
+function drawLayoutChrome(target: ThermalBitmap, metrics: ReturnType<typeof getStripLayoutMetrics>): void {
+  if (metrics.headerHeight > 0 && metrics.theme.thermalHeaderColor !== metrics.theme.thermalBackground) {
+    drawRect(
+      target,
+      metrics.contentLeft,
+      metrics.contentTop,
+      metrics.contentWidth,
+      metrics.headerHeight,
+      metrics.theme.thermalHeaderColor
+    );
+  }
+
+  if (metrics.railWidth > 0 && typeof metrics.theme.thermalRailColor === 'number') {
+    drawRect(target, metrics.contentLeft, metrics.contentTop, metrics.railWidth, metrics.contentHeight, metrics.theme.thermalRailColor);
+    drawRect(
+      target,
+      metrics.contentLeft + metrics.contentWidth - metrics.railWidth,
+      metrics.contentTop,
+      metrics.railWidth,
+      metrics.contentHeight,
+      metrics.theme.thermalRailColor
+    );
+  }
+}
+
 function drawHorizontalLine(target: ThermalBitmap, y: number, xStart: number, xEnd: number, color: number): void {
   if (y < 0 || y >= target.height) {
     return;
@@ -107,34 +99,79 @@ function drawHorizontalLine(target: ThermalBitmap, y: number, xStart: number, xE
   }
 }
 
-function drawFilmPerforations(target: ThermalBitmap, railWidth: number, color: number): void {
-  const cellWidth = Math.max(6, Math.floor(railWidth * 0.45));
-  const cellHeight = 5;
-  const gap = 7;
-  const inset = Math.max(3, Math.floor((railWidth - cellWidth) / 2));
-
-  for (let y = 6; y < target.height - cellHeight - 6; y += cellHeight + gap) {
-    drawRect(target, inset, y, cellWidth, cellHeight, color);
-    drawRect(target, target.width - railWidth + inset, y, cellWidth, cellHeight, color);
+function drawFilmPerforationsFromMetrics(target: ThermalBitmap, metrics: ReturnType<typeof getStripLayoutMetrics>): void {
+  if (!metrics.perforation || typeof metrics.theme.thermalPerforationColor !== 'number') {
+    return;
   }
+
+  getStripPerforationOffsets(metrics).forEach((y) => {
+    drawRect(
+      target,
+      metrics.contentLeft + (metrics.perforation?.inset ?? 0),
+      y,
+      metrics.perforation?.cellWidth ?? 0,
+      metrics.perforation?.cellHeight ?? 0,
+      metrics.theme.thermalPerforationColor ?? 0
+    );
+    drawRect(
+      target,
+      metrics.contentLeft + metrics.contentWidth - metrics.railWidth + (metrics.perforation?.inset ?? 0),
+      y,
+      metrics.perforation?.cellWidth ?? 0,
+      metrics.perforation?.cellHeight ?? 0,
+      metrics.theme.thermalPerforationColor ?? 0
+    );
+  });
 }
 
-function drawBranding(strip: ThermalBitmap, lines: string[], footerStartY: number, textColor: number, isSignature: boolean): void {
+function drawBrandingInBox(
+  strip: ThermalBitmap,
+  lines: string[],
+  footerStartY: number,
+  footerHeight: number,
+  textColor: number,
+  isSignature: boolean,
+  contentLeft: number,
+  contentWidth: number
+): void {
   if (lines.length === 0) {
     return;
   }
 
-  const maxTextWidth = strip.width - 28;
-  let cursorY = footerStartY + (isSignature ? 12 : 10);
+  const maxTextWidth = Math.max(40, contentWidth - 28);
+  const preferredScales = lines.map((_, index) => (isSignature && index === 0 ? 3 : 2));
+  const scales = lines.map((line, index) => pickBitmapTextScale(line, maxTextWidth, preferredScales[index] ?? 2));
+
+  const measureBlockHeight = () =>
+    scales.reduce((total, scale, index) => {
+      const lineHeight = measureBitmapTextHeight(scale);
+      const trailingGap = index < scales.length - 1 ? scale * (isSignature ? 2 : 1) : 0;
+      return total + lineHeight + trailingGap;
+    }, 0);
+
+  const availableHeight = Math.max(12, footerHeight - 10);
+  let blockHeight = measureBlockHeight();
+  while (blockHeight > availableHeight && scales.some((scale) => scale > 1)) {
+    let largestScaleIndex = 0;
+    for (let index = 1; index < scales.length; index += 1) {
+      if (scales[index] > scales[largestScaleIndex]) {
+        largestScaleIndex = index;
+      }
+    }
+
+    scales[largestScaleIndex] = Math.max(1, scales[largestScaleIndex] - 1);
+    blockHeight = measureBlockHeight();
+  }
+
+  let cursorY = footerStartY + Math.max(4, Math.floor((footerHeight - blockHeight) / 2));
 
   lines.forEach((line, index) => {
-    const preferredScale = isSignature && index === 0 ? 3 : 2;
-    const scale = pickBitmapTextScale(line, maxTextWidth, preferredScale);
+    const scale = scales[index] ?? 1;
     const lineWidth = measureBitmapText(line, scale);
     drawBitmapText(strip, line, {
       color: textColor,
       scale,
-      x: Math.max(4, Math.floor((strip.width - lineWidth) / 2)),
+      x: Math.max(contentLeft + 4, contentLeft + Math.floor((contentWidth - lineWidth) / 2)),
       y: cursorY,
     });
     cursorY += measureBitmapTextHeight(scale) + scale * (isSignature ? 2 : 1);
@@ -162,7 +199,7 @@ export function rgbToFilteredGrayscale(
 
   switch (filterPreset) {
     case 'bright':
-      return clampByte(weightedLuma * 1.08 + 18);
+      return clampByte(weightedLuma * 1.12 + 24);
     case 'warm':
       return clampByte(weightedLuma * 1.08 + 6);
     case 'bw':
@@ -170,13 +207,13 @@ export function rgbToFilteredGrayscale(
     case 'cool':
       return clampByte(weightedLuma * 0.95 + 6);
     case 'haze':
-      return clampByte(weightedLuma * 1.12 + 24);
+      return clampByte(weightedLuma * 1.16 + 30);
     case 'film': {
       const grain = ((x * 17 + y * 29) % 9) - 4;
-      return clampByte((weightedLuma - 128) * 1.18 + 128 + grain);
+      return clampByte((weightedLuma - 128) * 1.24 + 120 + grain);
     }
     case 'glow':
-      return clampByte(weightedLuma * 1.04 + 22);
+      return clampByte(weightedLuma * 1.08 + 28);
     default:
       return clampByte(weightedLuma);
   }
@@ -278,15 +315,18 @@ async function decodePhotoToBitmap(
 
 function buildComposeCacheKey(options: ComposeStripOptions): string {
   return JSON.stringify({
+    bottomFeedDots: options.bottomFeedDots ?? 0,
     brandingLines: options.brandingLines ?? [],
     filterPreset: options.filterPreset ?? 'original',
     framePreset: options.framePreset ?? 'white',
+    horizontalOffsetDots: options.horizontalOffsetDots ?? 0,
     layout: options.layout,
-    layoutScalePercent: clampScalePercent(options.layoutScalePercent),
+    layoutScalePercent: clampLayoutScalePercent(options.layoutScalePercent),
     paperWidthMM: options.paperWidthMM,
     photoUris: options.photoUris,
     printQuality: options.printQuality ?? 'standard',
     thermalTone: options.thermalTone ?? 'bw',
+    topFeedDots: options.topFeedDots ?? 0,
   });
 }
 
@@ -307,21 +347,27 @@ export async function composeThermalStripBitmap({
   paperWidthMM,
   filterPreset = 'original',
   framePreset = 'white',
+  horizontalOffsetDots,
   thermalTone = 'bw',
   layoutScalePercent,
   printQuality = 'standard',
   brandingLines = [],
+  topFeedDots,
+  bottomFeedDots,
 }: ComposeStripOptions): Promise<ThermalBitmap> {
   const cacheKey = buildComposeCacheKey({
     brandingLines,
     filterPreset,
     framePreset,
+    horizontalOffsetDots,
     layout,
     layoutScalePercent,
     paperWidthMM,
     photoUris,
     printQuality,
     thermalTone,
+    topFeedDots,
+    bottomFeedDots,
   });
 
   const cached = composeCache.get(cacheKey);
@@ -330,67 +376,85 @@ export async function composeThermalStripBitmap({
   }
 
   const composedPromise = (async () => {
-    const layoutSpec = LAYOUT_SPEC[layout];
-    const stripWidth = PAPER_WIDTH_DOTS[paperWidthMM];
-    const contentWidth = floorToStep((stripWidth * clampScalePercent(layoutScalePercent)) / 100, SCALE_STEP);
-    const theme = resolveStripTheme(framePreset);
-    const innerInset = theme.thermalOuterPadding + theme.thermalRailWidth;
-    const usableWidth = Math.max(96, contentWidth - innerInset * 2);
-    const frameWidth = Math.floor((usableWidth - theme.thermalGap * (layoutSpec.cols - 1)) / layoutSpec.cols);
-    const frameHeight = Math.max(MIN_FRAME_HEIGHT, Math.floor(frameWidth * layoutSpec.aspectRatio));
-    const footerHeight = brandingLines.length > 0 ? theme.thermalFooterHeight : Math.floor(theme.thermalFooterHeight * 0.45);
-    const stripHeight =
-      theme.thermalHeaderHeight +
-      theme.thermalOuterPadding +
-      layoutSpec.rows * frameHeight +
-      theme.thermalGap * (layoutSpec.rows - 1) +
-      theme.thermalBottomPadding +
-      footerHeight;
-    const strip = createBitmap(contentWidth, stripHeight, theme.thermalBackground);
+    const metrics = getStripLayoutMetrics({
+      brandingLineCount: brandingLines.length,
+      framePreset,
+      horizontalOffsetDots,
+      layout,
+      layoutScalePercent,
+      paperWidthMM,
+      topFeedDots,
+      bottomFeedDots,
+    });
+    const strip = createBitmap(metrics.stripWidth, metrics.stripHeight, metrics.theme.thermalBackground);
+    drawLayoutChrome(strip, metrics);
 
-    if (theme.thermalRailWidth > 0 && typeof theme.thermalPerforationColor === 'number') {
-      drawFilmPerforations(strip, theme.thermalRailWidth, theme.thermalPerforationColor);
+    if (metrics.railWidth > 0 && typeof metrics.theme.thermalPerforationColor === 'number') {
+      drawFilmPerforationsFromMetrics(strip, metrics);
     }
 
-    const frameUris = photoUris.slice(0, layoutSpec.frames);
-    while (frameUris.length < layoutSpec.frames) {
+    const frameUris = photoUris.slice(0, metrics.frames);
+    while (frameUris.length < metrics.frames) {
       frameUris.push(frameUris[frameUris.length - 1] ?? '');
     }
 
-    const photoWidth = Math.max(24, frameWidth - theme.thermalCellBorderWidth * 2);
-    const photoHeight = Math.max(24, frameHeight - theme.thermalCellBorderWidth * 2);
     const frameBitmaps = await Promise.all(
       frameUris.map((uri, index) =>
         uri
-          ? decodePhotoToBitmap(uri, photoWidth, photoHeight, filterPreset, printQuality, thermalTone)
-          : Promise.resolve(fallbackPattern(photoWidth, photoHeight, index))
+          ? decodePhotoToBitmap(
+              uri,
+              metrics.framePlacements[index]?.photoWidth ?? 24,
+              metrics.framePlacements[index]?.photoHeight ?? 24,
+              filterPreset,
+              printQuality,
+              thermalTone
+            )
+          : Promise.resolve(
+              fallbackPattern(metrics.framePlacements[index]?.photoWidth ?? 24, metrics.framePlacements[index]?.photoHeight ?? 24, index)
+            )
       )
     );
 
     frameBitmaps.forEach((bitmap, frameIndex) => {
-      const row = Math.floor(frameIndex / layoutSpec.cols);
-      const col = frameIndex % layoutSpec.cols;
-      const shellX = innerInset + col * (frameWidth + theme.thermalGap);
-      const shellY = theme.thermalHeaderHeight + theme.thermalOuterPadding + row * (frameHeight + theme.thermalGap);
-
-      if (theme.thermalCellBorderWidth > 0) {
-        drawRect(strip, shellX, shellY, frameWidth, frameHeight, theme.thermalCellBorderColor);
+      const placement = metrics.framePlacements[frameIndex];
+      if (!placement) {
+        return;
       }
 
-      drawBitmap(bitmap, strip, shellX + theme.thermalCellBorderWidth, shellY + theme.thermalCellBorderWidth);
+      if (metrics.theme.thermalCellBorderWidth > 0) {
+        drawRect(
+          strip,
+          placement.shellX,
+          placement.shellY,
+          placement.shellWidth,
+          placement.shellHeight,
+          metrics.theme.thermalCellBorderColor
+        );
+      }
+
+      drawBitmap(bitmap, strip, placement.photoX, placement.photoY);
     });
 
-    if (theme.key === 'signature') {
+    if (metrics.signatureDivider) {
       drawHorizontalLine(
         strip,
-        stripHeight - footerHeight - 4,
-        theme.thermalOuterPadding + 10,
-        strip.width - theme.thermalOuterPadding - 10,
+        metrics.signatureDivider.y,
+        metrics.signatureDivider.xStart,
+        metrics.signatureDivider.xEnd,
         110
       );
     }
 
-    drawBranding(strip, brandingLines, stripHeight - footerHeight, theme.thermalTextColor, theme.key === 'signature');
+    drawBrandingInBox(
+      strip,
+      brandingLines,
+      metrics.footerStartY,
+      metrics.footerHeight,
+      metrics.theme.thermalTextColor,
+      metrics.theme.key === 'signature',
+      metrics.contentLeft,
+      metrics.contentWidth
+    );
     return strip;
   })();
 

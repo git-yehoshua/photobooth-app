@@ -35,11 +35,14 @@ export class BleThermalAdapter implements PrintAdapter {
         filterPreset: job.filterPreset,
         thermalTone: job.thermalTone,
         framePreset: job.framePreset,
+        horizontalOffsetDots: printerConfig.horizontalOffsetDots,
         eventName: settings.eventName,
         showDateOnStrip: settings.showDateOnStrip,
         showEventNameOnStrip: settings.showEventNameOnStrip,
         printQuality: settings.printQuality,
         layoutScalePercent: printerConfig.layoutScalePercent,
+        topFeedDots: printerConfig.topFeedDots,
+        bottomFeedDots: printerConfig.bottomFeedDots,
       }),
     };
   }

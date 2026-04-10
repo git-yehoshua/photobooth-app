@@ -10,6 +10,9 @@ export interface PrinterConfig {
   port?: number;
   paperWidthMM: PaperWidthMM;
   layoutScalePercent?: number;
+  horizontalOffsetDots?: number;
+  topFeedDots?: number;
+  bottomFeedDots?: number;
   classicUuid?: string;
   classicChannel?: number;
   bleServiceUUID?: string;

@@ -32,6 +32,8 @@ function createSessionId(): string {
 }
 
 function getInitialSessionData(): SessionData {
+  const settings = settingsStore.getSettings();
+
   return {
     sessionId: null,
     state: 'IDLE',
@@ -42,7 +44,7 @@ function getInitialSessionData(): SessionData {
     totalShotsRequired: DEFAULT_SHOT_COUNT,
     requiredSelections: LAYOUT_CONFIGS[DEFAULT_LAYOUT].requiredSelections,
     selectedPhotoIndices: [],
-    activeFilter: DEFAULT_FILTER,
+    activeFilter: settings.defaultThermalFilterPreset ?? DEFAULT_FILTER,
     thermalTone: DEFAULT_TONE,
     activeFrame: DEFAULT_FRAME,
     beautyModeEnabled: false,

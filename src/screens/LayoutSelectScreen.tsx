@@ -45,7 +45,7 @@ function LayoutOptionCard({
     >
       <SelectionCheckmark visible={selected} />
       <View style={styles.cardPreviewWrap}>
-        <StripLayoutPreview layout={layoutType} size={previewSize} />
+        <StripLayoutPreview displayMode="schematic" layout={layoutType} size={previewSize} />
       </View>
       <Text style={styles.cardLabel}>{layoutMeta.label}</Text>
       <Text style={styles.cardMeta}>{shotsLabel}</Text>
@@ -166,7 +166,7 @@ export function LayoutSelectScreen({ navigation }: Props) {
             <View style={styles.previewCard}>
               <Text style={styles.previewLabel}>{t('layout.previewLabel')}</Text>
               <Text style={styles.previewTitle}>{activeLayoutMeta.label}</Text>
-              <StripLayoutPreview layout={activeLayout} size="lg" />
+              <StripLayoutPreview displayMode="schematic" layout={activeLayout} size="lg" />
               <Text style={styles.previewMeta}>{t('layout.shots', { count: activeLayoutMeta.previewFrames })}</Text>
               <Text style={styles.previewHint}>{t('layout.previewHint')}</Text>
             </View>
